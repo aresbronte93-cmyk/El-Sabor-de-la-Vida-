@@ -1,0 +1,650 @@
+<!DOCTYPE html><html lang="es" class="scroll-smooth"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | El Sabor de la Vida — Firebase</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Editorial Francesa -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+    
+    <!-- Iconos Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Firebase App & Firestore (Compat) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ivory: '#FAF7F2',
+                        cream: '#F3EDE2',
+                        espresso: '#1C1613',
+                        mocha: '#3B2B23',
+                        gold: '#C6A35F',
+                        goldLight: '#DEC387',
+                        goldDark: '#9E7E3D',
+                        warmBorder: '#E5DCCB',
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF7F2;
+            color: #1C1613;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+        .font-editorial {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+        }
+        .paper-texture {
+            background-image: radial-gradient(rgba(198, 163, 95, 0.08) 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        [hidden] { display: none !important; }
+    </style>
+</head>
+<body class="paper-texture antialiased min-h-screen flex flex-col selection:bg-gold/30 selection:text-espresso">
+
+    <!-- ==================== HEADER ADMIN ==================== -->
+    <header class="sticky top-0 z-40 bg-espresso text-ivory border-b border-gold/25 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+            
+            <!-- Logo y Título -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-full border border-gold/60 flex items-center justify-center bg-espresso">
+                    <svg class="w-7 h-7 text-gold" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M26 20C26 16 29 14 27 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+                        <path d="M35 18C35 14 38 12 36 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+                        <path d="M16 27H44V35C44 43.2843 37.2843 50 29 50H31C22.7157 50 16 43.2843 16 35V27Z" stroke="currentColor" stroke-width="2" fill="rgba(198,163,95,0.12)"></path>
+                        <path d="M44 30H48C51.3137 30 54 32.6863 54 36C54 39.3137 51.3137 42 48 42H43" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                        <path d="M12 53H48" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                        <circle cx="30" cy="36" r="2" fill="currentColor"></circle>
+                    </svg>
+                </div>
+                <div class="leading-tight">
+                    <span class="block font-editorial text-xl sm:text-2xl font-semibold tracking-wide text-ivory">El Sabor de la Vida</span>
+                    <span class="block text-[9px] uppercase tracking-[0.28em] text-gold font-medium">Admin Dashboard · Firebase</span>
+                </div>
+            </div>
+
+            <!-- Estado Firebase + Acciones -->
+            <div class="flex items-center gap-3">
+                <div class="hidden md:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-gold/30 text-[11px] text-ivory/85">
+                    <span id="fbDot" class="w-2 h-2 rounded-full bg-gold"></span>
+                    <span id="fbStatusText">Firestore · Modo Demo Local</span>
+                </div>
+
+                <a href="../parisino-firebase/ElSaborDeLaVidaParisino.html" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full border border-gold/40 text-ivory/90 hover:border-gold hover:text-gold text-xs uppercase tracking-wider transition-colors">
+                    <i data-lucide="store" class="w-4 h-4"></i>
+                    <span>Ver Tienda</span>
+                </a>
+
+                <button onclick="openAddCoffeeModal()" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full bg-gold text-espresso font-semibold text-xs uppercase tracking-wider hover:bg-goldLight transition-colors shadow-lg shadow-gold/20">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Nuevo Café</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
+
+        <!-- Encabezado y Pestañas -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-warmBorder pb-6 animate-fade-up">
+            <div>
+                <span class="text-goldDark text-xs uppercase tracking-[0.3em] font-semibold">Panel de Control en Tiempo Real</span>
+                <h1 class="font-editorial text-4xl sm:text-5xl font-semibold text-espresso mt-1">
+                    Gestión de Pedidos e <span class="italic font-normal text-mocha">Inventario</span>
+                </h1>
+            </div>
+
+            <div class="flex items-center gap-2 bg-cream p-1.5 rounded-full border border-warmBorder self-start md:self-auto">
+                <button id="btnTabOrders" onclick="switchAdminTab(&#39;orders&#39;)" class="px-5 py-2 rounded-full text-xs uppercase tracking-[0.16em] font-semibold bg-espresso text-gold transition-colors">
+                    Pedidos Activos (<span id="tabOrdersCount">4</span>)
+                </button>
+                <button id="btnTabInventory" onclick="switchAdminTab(&#39;inventory&#39;)" class="px-5 py-2 rounded-full text-xs uppercase tracking-[0.16em] font-medium text-mocha hover:text-espresso transition-colors">
+                    Inventario (<span id="tabInventoryCount">8</span>)
+                </button>
+            </div>
+        </div>
+
+        <!-- Métricas Clave -->
+        <section aria-label="Resumen operativo" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 animate-fade-up">
+            <article class="bg-white border border-warmBorder rounded-2xl p-5 flex items-start justify-between">
+                <div>
+                    <p class="text-[11px] uppercase tracking-[0.2em] text-mocha/70 font-semibold">Pedidos Activos</p>
+                    <p id="metricActiveOrders" class="font-editorial text-4xl font-semibold text-espresso mt-2 tabular-nums">3</p>
+                    <p class="text-xs text-goldDark mt-1">En barra y listos</p>
+                </div>
+                <div class="w-10 h-10 rounded-full bg-cream border border-warmBorder flex items-center justify-center text-goldDark">
+                    <i data-lucide="coffee" class="w-5 h-5"></i>
+                </div>
+            </article>
+
+            <article class="bg-white border border-warmBorder rounded-2xl p-5 flex items-start justify-between">
+                <div>
+                    <p class="text-[11px] uppercase tracking-[0.2em] text-mocha/70 font-semibold">Ingresos del Día</p>
+                    <p id="metricRevenue" class="font-editorial text-4xl font-semibold text-espresso mt-2 tabular-nums">$104.500</p>
+                    <p class="text-xs text-mocha/70 mt-1">Pesos Colombianos (COP)</p>
+                </div>
+                <div class="w-10 h-10 rounded-full bg-cream border border-warmBorder flex items-center justify-center text-goldDark">
+                    <i data-lucide="banknote" class="w-5 h-5"></i>
+                </div>
+            </article>
+
+            <article class="bg-white border border-warmBorder rounded-2xl p-5 flex items-start justify-between">
+                <div>
+                    <p class="text-[11px] uppercase tracking-[0.2em] text-mocha/70 font-semibold">Carta Disponible</p>
+                    <p id="metricAvailableCoffees" class="font-editorial text-4xl font-semibold text-espresso mt-2 tabular-nums">7 / 8</p>
+                    <p class="text-xs text-mocha/70 mt-1">Variedades de Americano</p>
+                </div>
+                <div class="w-10 h-10 rounded-full bg-cream border border-warmBorder flex items-center justify-center text-goldDark">
+                    <i data-lucide="package-check" class="w-5 h-5"></i>
+                </div>
+            </article>
+
+            <article class="bg-white border border-warmBorder rounded-2xl p-5 flex items-start justify-between">
+                <div>
+                    <p class="text-[11px] uppercase tracking-[0.2em] text-mocha/70 font-semibold">Stock Crítico</p>
+                    <p id="metricLowStock" class="font-editorial text-4xl font-semibold text-espresso mt-2 tabular-nums">2</p>
+                    <p class="text-xs text-mocha/70 mt-1">Requieren reposición</p>
+                </div>
+                <div class="w-10 h-10 rounded-full bg-cream border border-warmBorder flex items-center justify-center text-goldDark">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+            </article>
+        </section>
+
+        <!-- ==================== VISTA 1: PEDIDOS ACTIVOS ==================== -->
+        <section id="ordersPanel" class="space-y-6 animate-fade-up">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="filterOrders(&#39;todos&#39;)" data-order-filter="todos" class="order-filter-btn px-4 py-1.5 rounded-full text-xs uppercase tracking-[0.15em] font-semibold bg-espresso text-gold border border-espresso">Todos</button>
+                    <button onclick="filterOrders(&#39;En preparación&#39;)" data-order-filter="En preparación" class="order-filter-btn px-4 py-1.5 rounded-full text-xs uppercase tracking-[0.15em] font-medium bg-white text-mocha border border-warmBorder hover:border-gold">En preparación</button>
+                    <button onclick="filterOrders(&#39;Listo para entrega&#39;)" data-order-filter="Listo para entrega" class="order-filter-btn px-4 py-1.5 rounded-full text-xs uppercase tracking-[0.15em] font-medium bg-white text-mocha border border-warmBorder hover:border-gold">Listo para entrega</button>
+                    <button onclick="filterOrders(&#39;Entregado&#39;)" data-order-filter="Entregado" class="order-filter-btn px-4 py-1.5 rounded-full text-xs uppercase tracking-[0.15em] font-medium bg-white text-mocha border border-warmBorder hover:border-gold">Entregado</button>
+                </div>
+
+                <span class="text-xs text-mocha/75">Colección Firestore: <code class="px-2 py-0.5 rounded bg-cream border border-warmBorder text-espresso">pedidos</code></span>
+            </div>
+
+            <div id="ordersList" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>
+        </section>
+
+        <!-- ==================== VISTA 2: INVENTARIO DE CAFÉS ==================== -->
+        <section id="inventoryPanel" class="hidden space-y-6 animate-fade-up">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <p class="text-sm text-mocha/85">Actualiza precios en COP, unidades disponibles y visibilidad en la tienda en tiempo real.</p>
+                <span class="text-xs text-mocha/75">Colección Firestore: <code class="px-2 py-0.5 rounded bg-cream border border-warmBorder text-espresso">inventario_cafes</code></span>
+            </div>
+
+            <div class="bg-white border border-warmBorder rounded-3xl overflow-hidden shadow-sm">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-cream/80 border-b border-warmBorder text-[11px] uppercase tracking-[0.18em] text-mocha">
+                                <th class="py-4 px-6 font-semibold">Variedad de Americano</th>
+                                <th class="py-4 px-4 font-semibold">Categoría</th>
+                                <th class="py-4 px-4 font-semibold">Precio (COP)</th>
+                                <th class="py-4 px-4 font-semibold">Stock (Tazas)</th>
+                                <th class="py-4 px-4 font-semibold">Estado</th>
+                                <th class="py-4 px-6 font-semibold text-right">Visible en Carta</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryTableBody" class="divide-y divide-warmBorder/70 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-[#14100E] text-ivory/80 py-8 border-t border-gold/25 mt-auto">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+            <p>© 2026 El Sabor de la Vida · Sedes El Poblado y Laureles, Medellín.</p>
+            <p>Creado por <span class="text-gold font-medium">JhonEduar, Francisco Javier y Ares</span></p>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL NUEVO CAFÉ ==================== -->
+    <div id="addCoffeeModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div onclick="closeAddCoffeeModal()" class="absolute inset-0 bg-espresso/75 backdrop-blur-sm"></div>
+        <div class="relative z-10 w-full max-w-md bg-ivory rounded-3xl p-6 sm:p-8 border border-gold/30 shadow-2xl animate-fade-up">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="font-editorial text-3xl font-semibold text-espresso">Nueva Variedad</h2>
+                <button onclick="closeAddCoffeeModal()" class="w-8 h-8 rounded-full border border-warmBorder flex items-center justify-center text-espresso hover:bg-espresso hover:text-gold">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form id="newCoffeeForm" class="space-y-4">
+                <div>
+                    <label class="block text-[11px] uppercase tracking-[0.18em] font-semibold text-mocha mb-1.5">Nombre del Café Americano</label>
+                    <input id="newCoffeeName" type="text" required placeholder="Ej. Americano Cardamomo Real" class="w-full px-4 py-2.5 rounded-xl bg-white border border-warmBorder focus:border-gold focus:outline-none text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] uppercase tracking-[0.18em] font-semibold text-mocha mb-1.5">Precio (COP)</label>
+                        <input id="newCoffeePrice" type="number" required min="5000" step="500" value="11500" class="w-full px-4 py-2.5 rounded-xl bg-white border border-warmBorder focus:border-gold focus:outline-none text-sm tabular-nums">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] uppercase tracking-[0.18em] font-semibold text-mocha mb-1.5">Stock inicial</label>
+                        <input id="newCoffeeStock" type="number" required min="0" value="25" class="w-full px-4 py-2.5 rounded-xl bg-white border border-warmBorder focus:border-gold focus:outline-none text-sm tabular-nums">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] uppercase tracking-[0.18em] font-semibold text-mocha mb-1.5">Categoría</label>
+                    <select id="newCoffeeCategory" class="w-full px-4 py-2.5 rounded-xl bg-white border border-warmBorder focus:border-gold focus:outline-none text-sm">
+                        <option value="clasico">Clásicos &amp; Intensos</option>
+                        <option value="dulce">Aromas Dulces</option>
+                        <option value="especiado">Especiados &amp; Fríos</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full py-3.5 rounded-full bg-espresso text-gold font-semibold text-xs uppercase tracking-[0.2em] hover:bg-mocha transition-colors">
+                    Guardar en Firebase
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST ==================== -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] pointer-events-none transition-all duration-300 opacity-0 translate-y-4">
+        <div class="flex items-center gap-2.5 px-5 py-3 rounded-full bg-espresso text-ivory border border-gold/50 shadow-2xl text-xs font-medium">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-gold"></i>
+            <span id="toastMessage">Actualizado</span>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT + FIREBASE FIRESTORE ==================== -->
+    <script data-stitch-original-script="f10e148127eef019===../../images/americano_huila.jpg|||17365d284f32ee5d===../../images/americano_vainilla.jpg|||7c45765f86064474===../../images/americano_hero.jpg|||ad8a4c6c786d5bb8===../../images/americano_caramelo.jpg|||04bba8b8be37f328===../../images/americano_panela.jpg|||da6973f55ec6e2ed===../../images/americano_naranja.jpg|||f488bf622a0b0c67===../../images/americano_sierra.jpg|||968364f916c29d94===../../images/americano_frio.jpg|||7c45765f86064474===../../images/americano_hero.jpg">
+        const firebaseConfig = {
+            apiKey: "TU_API_KEY",
+            authDomain: "el-sabor-de-la-vida.firebaseapp.com",
+            projectId: "el-sabor-de-la-vida",
+            storageBucket: "el-sabor-de-la-vida.appspot.com",
+            messagingSenderId: "000000000000",
+            appId: "1:000000000000:web:000000000000"
+        };
+
+        let db = null;
+        let firebaseEnabled = false;
+
+        function safeGetStorage(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (e) { return fallback; }
+        }
+
+        function safeSetStorage(key, val) {
+            try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+        }
+
+        const defaultOrders = [
+            {
+                id: 'ESLV-842190',
+                orderId: 'ESLV-842190',
+                date: 'Hoy, 8:24 a.m.',
+                customer: { name: 'Valentina Restrepo', address: 'Calle 10 # 38-15, El Poblado', phone: '314 552 8910' },
+                paymentMethod: 'Nequi',
+                items: [
+                    { qty: 2, name: 'Americano Vainilla Bourbon', size: 'Mediano (12 oz)', unitPrice: 12500 },
+                    { qty: 1, name: 'Americano Clásico de Origen', size: 'Pequeño (8 oz)', unitPrice: 8500 }
+                ],
+                total: 33500,
+                status: 'En preparación'
+            },
+            {
+                id: 'ESLV-842187',
+                orderId: 'ESLV-842187',
+                date: 'Hoy, 8:12 a.m.',
+                customer: { name: 'Sebastián Mejía', address: 'Circular 73B # 40-12, Laureles', phone: '300 812 4421' },
+                paymentMethod: 'Tarjeta Crédito/Débito',
+                items: [
+                    { qty: 1, name: 'Americano Doble Espresso Intenso', size: 'Grande (16 oz)', unitPrice: 13000 },
+                    { qty: 1, name: 'Americano Naranja & Especias', size: 'Mediano (12 oz)', unitPrice: 14000 }
+                ],
+                total: 27000,
+                status: 'En preparación'
+            },
+            {
+                id: 'ESLV-842179',
+                orderId: 'ESLV-842179',
+                date: 'Hoy, 7:55 a.m.',
+                customer: { name: 'Mariana Gómez', address: 'Recoger en Sede El Poblado', phone: '312 904 1138' },
+                paymentMethod: 'Daviplata',
+                items: [
+                    { qty: 2, name: 'Americano Caramelo Salado', size: 'Pequeño (8 oz)', unitPrice: 11500 }
+                ],
+                total: 23000,
+                status: 'Listo para entrega'
+            },
+            {
+                id: 'ESLV-842164',
+                orderId: 'ESLV-842164',
+                date: 'Hoy, 7:30 a.m.',
+                customer: { name: 'Andrés Felipe López', address: 'Cra. 43A # 5-40, Medellín', phone: '318 402 7765' },
+                paymentMethod: 'Efectivo',
+                items: [
+                    { qty: 1, name: 'Americano Frío / Iced French Americano', size: 'Grande (16 oz)', unitPrice: 16000 },
+                    { qty: 1, name: 'Americano Clásico de Origen', size: 'Pequeño (8 oz)', unitPrice: 8500 }
+                ],
+                total: 24500,
+                status: 'Entregado'
+            }
+        ];
+
+        const defaultInventory = [
+            { id: '1', name: 'Americano Clásico de Origen', category: 'clasico', price: 8500, stock: 42, available: true, image: 'https://lh3.googleusercontent.com/aida/ALJJyrBCKSIN8kCDcXrMCbLHyno1QzGfVbP-hdJ07QLRwFTdJjtomtI3eqW1usI8_W-c5nfagCESeub9rHEYuxjHIdpkejrjcpDAzV8B-ky6ISaF1CBvbpoiMAGhDM0ZipKnyIEZcY5rMZCpIQXJQb7xvKfq6tZmi07Zh509BsfLkGJKyHpeaywx2oLjJu9WpVI0Mv_1Q0Ys6HhY60t-PoUyV6VZiHSI9BuYA0UfEbMq_9anSp-qwl-Olk-bYQ' },
+            { id: '2', name: 'Americano Vainilla Bourbon', category: 'dulce', price: 10500, stock: 28, available: true, image: 'https://lh3.googleusercontent.com/aida/ALJJyrDo3VEeR8hlTJbMm-juCD67Gl8vBhD6c970ggYbtlTokN5aM4pfgMstq2LWxBTfn3q63Q3WQVYopczM2LckPgfzL55HmZqF-3wU5N64iKSp4W7q3HMzpxdBxDZqzN3spS6JbXiRllBTuYWwlxpjzoKIvVxEEcT9zogbBW9cOnf_FlhZDCWIkDA4-ISNlQ2fSNZOGTIXOGAwwPKQDx7JcokoP8uhlw8ZYJ2yccE7Dlntg-mxo6_Nvhe1iCES' },
+            { id: '3', name: 'Americano Avellana Tostada', category: 'dulce', price: 11000, stock: 19, available: true, image: 'https://lh3.googleusercontent.com/aida/ALJJyrCFAF-2LiCPnuHLVReefOcXL-yEZFxFsrgKege0GnZTkoGQILUycAe9cmLJlc8yLzrLfwSJQRpdi1hTud5kt7xiaYmUeGo6IRNfNI5xYHjDFDs2wCHl_gSlKJGaGhxwDGDXTx1uZs-YQQZSEu0X6W4OIzwL5bPCqaZz00OeNc3Ak3sRYH4MzZ0fysYDEJhGS9YiKpGDyjyN3DWsURgrb11n-RWZtoK6pDDiFjNgXNRggNXyI6DDp904' },
+            { id: '4', name: 'Americano Caramelo Salado', category: 'dulce', price: 11500, stock: 6, available: true, image: 'https://lh3.googleusercontent.com/aida/ALJJyrCplGAoP6HcnFepx0nTV0Oqh1u98qt7H-r0CzqaZVPoQ9rVJpfOLgu6AwBHJRbfReN1pLs-NZAKrMXQO6eAy5t-vN7la3BwmPyS8KoKH64P_GmgcCkMdd11HiCoc7--IDa7PDflasZSZceGxomSwzNqmDo5QjlP-fw23KWHQ-2oCKCfYPLftfVu0HNlXSXwzB-A4q7SRkrT4wq16QBnECnKmOw6aykbL-6THQfYnVbJPfhs0hJ4xkA8iFat' },
+            { id: '5', name: 'Americano Miel & Canela de Ceilán', category: 'especiado', price: 10000, stock: 24, available: true, image: 'https://lh3.googleusercontent.com/aida/ALJJyrDXqf72Ztu7I0VVSOQ0IAo7g7Qth2REpuotDnS7t-c0UiZ1q-iz0pEyRx2IRooR5u0KAMaIZXSZtN5y1nCk4JgUPWICTFn3mMxnmGf4x2T-8h9Poq6SlEdKmBDlIFtWG4cxS4w7zVZfVXPX3AGm-Dx3m-zspputp0Ku3dgs-XzSL4G83kfDTQUvyoOcS4a9F-FyypFWnfpjcsObZ3n-XA3VtbXDuSOhZrV4rj1Bs8NdozOlQMS3aGJKOQ' },
+            { id: '6', name: 'Americano Naranja & Especias', category: 'especiado', price: 12000, stock: 4, available: true, image: 'https://lh3.googleusercontent.com/aida/ALJJyrDRroP8ANicMw999otjh-Isr4tNOwOQdsZUqkcV-4YzhGV35e_pwzhCQ8NLo03uuFjA_RDr5zF4yBuH0qN9oR3rmF4-J9K4_h_aaBDjxvlQRb0QKbDF9ckahxA4wnFAKCaNltkonGV1zxELT_cMoMP4GlX4ifoamc7LYJzvScsZRkMyPZGDJXwv4kgewK5xBgNMgqSfqtNGDFKG85URgDtFKoaAQgxUKQYir2vQDBY7WGwLn4LGLaZLCUgY' },
+            { id: '7', name: 'Americano Doble Espresso Intenso', category: 'clasico', price: 9500, stock: 35, available: true, image: 'https://lh3.googleusercontent.com/aida/ALJJyrBgq1paazt4AMdqx9E6hpvnAtX2C9PcDiimiveQLHXomG_N4xGAHe9VDsr6CeZaJDaiC7KRlwnUdG_HSPI4Jv0vun5IE1fs4Ypuqg4lfxZcux8HQ03M8sr5Byxf2snuECII7-wNkEpvEt7WnHPSnQnt7o92tBt-tKBJzpfHJ4kPQgtgcSZkHbYr5jfdRG207GNn91TpfZ33glt1kCTi_ves8uHRqYf4LIuqUMY9_6md8aJD8RGTM3jYyeQ' },
+            { id: '8', name: 'Americano Frío / Iced French Americano', category: 'especiado', price: 12500, stock: 0, available: false, image: 'https://lh3.googleusercontent.com/aida/ALJJyrA_TTccfbLlV9DG9QauRo8jkiOH6ltd-KUCsmGWFSv5fE-HjflBPwD6dwji1c1ytm8MG5ei5ZoTCarQSOB12KB1rGK0DYCqhoGqn_mdvDz55qVyOdnmYtNfQQ0hwlwiClV5CBVewnSvWYO-AVIhIN0uHMrHuVfcBBRUUJwdVZMu7eFVsskZboVu4ablNOB-_sVnQk0qCz8OOc37OPagcG0ufWvxIxJh8VEb18E_2QP8iXSeckC3aBBh' }
+        ];
+
+        let orders = safeGetStorage('esdlv_admin_orders', defaultOrders);
+        let inventory = safeGetStorage('esdlv_admin_inventory', defaultInventory);
+        let activeOrderFilter = 'todos';
+
+        function formatCOP(val) {
+            return '$' + Number(val).toLocaleString('es-CO') + ' COP';
+        }
+
+        function initFirebase() {
+            try {
+                if (typeof firebase !== 'undefined' && firebaseConfig.apiKey !== 'TU_API_KEY') {
+                    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+                    db = firebase.firestore();
+                    firebaseEnabled = true;
+                    document.getElementById('fbStatusText').textContent = 'Conectado a Firebase Firestore';
+                    document.getElementById('fbDot').className = 'w-2 h-2 rounded-full bg-emerald-400';
+
+                    db.collection('pedidos').orderBy('createdAt', 'desc').onSnapshot((snap) => {
+                        if (!snap.empty) {
+                            orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                            renderAll();
+                        }
+                    });
+
+                    db.collection('inventario_cafes').onSnapshot((snap) => {
+                        if (!snap.empty) {
+                            inventory = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                            renderAll();
+                        }
+                    });
+                }
+            } catch (e) {
+                firebaseEnabled = false;
+            }
+        }
+
+        function switchAdminTab(tab) {
+            const ordersPanel = document.getElementById('ordersPanel');
+            const inventoryPanel = document.getElementById('inventoryPanel');
+            const btnOrders = document.getElementById('btnTabOrders');
+            const btnInventory = document.getElementById('btnTabInventory');
+
+            if (tab === 'orders') {
+                ordersPanel.classList.remove('hidden');
+                inventoryPanel.classList.add('hidden');
+                btnOrders.className = 'px-5 py-2 rounded-full text-xs uppercase tracking-[0.16em] font-semibold bg-espresso text-gold transition-colors';
+                btnInventory.className = 'px-5 py-2 rounded-full text-xs uppercase tracking-[0.16em] font-medium text-mocha hover:text-espresso transition-colors';
+            } else {
+                inventoryPanel.classList.remove('hidden');
+                ordersPanel.classList.add('hidden');
+                btnInventory.className = 'px-5 py-2 rounded-full text-xs uppercase tracking-[0.16em] font-semibold bg-espresso text-gold transition-colors';
+                btnOrders.className = 'px-5 py-2 rounded-full text-xs uppercase tracking-[0.16em] font-medium text-mocha hover:text-espresso transition-colors';
+            }
+        }
+
+        function filterOrders(status) {
+            activeOrderFilter = status;
+            document.querySelectorAll('.order-filter-btn').forEach(btn => {
+                if (btn.dataset.orderFilter === status) {
+                    btn.className = 'order-filter-btn px-4 py-1.5 rounded-full text-xs uppercase tracking-[0.15em] font-semibold bg-espresso text-gold border border-espresso';
+                } else {
+                    btn.className = 'order-filter-btn px-4 py-1.5 rounded-full text-xs uppercase tracking-[0.15em] font-medium bg-white text-mocha border border-warmBorder hover:border-gold';
+                }
+            });
+            renderOrders();
+        }
+
+        async function updateOrderStatus(orderId, newStatus) {
+            const order = orders.find(o => o.id === orderId || o.orderId === orderId);
+            if (!order) return;
+            order.status = newStatus;
+            safeSetStorage('esdlv_admin_orders', orders);
+
+            if (firebaseEnabled && db) {
+                try { await db.collection('pedidos').doc(order.id).update({ status: newStatus }); } catch (e) {}
+            }
+            renderAll();
+            showToast(`Orden ${order.orderId} actualizada a "${newStatus}"`);
+        }
+
+        async function adjustStock(coffeeId, delta) {
+            const item = inventory.find(c => c.id === coffeeId);
+            if (!item) return;
+            item.stock = Math.max(0, item.stock + delta);
+            if (item.stock === 0) item.available = false;
+            else if (delta > 0 && item.stock > 0) item.available = true;
+            safeSetStorage('esdlv_admin_inventory', inventory);
+
+            if (firebaseEnabled && db) {
+                try { await db.collection('inventario_cafes').doc(item.id).update({ stock: item.stock, available: item.available }); } catch (e) {}
+            }
+            renderAll();
+        }
+
+        async function toggleAvailability(coffeeId) {
+            const item = inventory.find(c => c.id === coffeeId);
+            if (!item) return;
+            item.available = !item.available;
+            safeSetStorage('esdlv_admin_inventory', inventory);
+
+            if (firebaseEnabled && db) {
+                try { await db.collection('inventario_cafes').doc(item.id).update({ available: item.available }); } catch (e) {}
+            }
+            renderAll();
+            showToast(`${item.name}: ${item.available ? 'Visible en carta' : 'Oculto de la carta'}`);
+        }
+
+        function renderMetrics() {
+            const activeCount = orders.filter(o => o.status !== 'Entregado').length;
+            const revenue = orders.reduce((s, o) => s + Number(o.total || 0), 0);
+            const availCount = inventory.filter(c => c.available).length;
+            const lowCount = inventory.filter(c => c.stock <= 8).length;
+
+            document.getElementById('metricActiveOrders').textContent = activeCount;
+            document.getElementById('metricRevenue').textContent = '$' + revenue.toLocaleString('es-CO');
+            document.getElementById('metricAvailableCoffees').textContent = `${availCount} / ${inventory.length}`;
+            document.getElementById('metricLowStock').textContent = lowCount;
+            document.getElementById('tabOrdersCount').textContent = orders.length;
+            document.getElementById('tabInventoryCount').textContent = inventory.length;
+        }
+
+        function renderOrders() {
+            const container = document.getElementById('ordersList');
+            const list = activeOrderFilter === 'todos' ? orders : orders.filter(o => o.status === activeOrderFilter);
+
+            container.innerHTML = list.map(order => {
+                const badgeClass = order.status === 'Entregado'
+                    ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                    : order.status === 'Listo para entrega'
+                    ? 'bg-gold/25 text-espresso border-gold/50'
+                    : 'bg-cream text-goldDark border-warmBorder';
+
+                return `
+                    <article class="bg-white border border-warmBorder rounded-3xl p-6 flex flex-col justify-between gap-4 shadow-sm">
+                        <div>
+                            <div class="flex items-start justify-between gap-3 border-b border-warmBorder/70 pb-3">
+                                <div>
+                                    <h3 class="font-editorial text-2xl font-semibold text-espresso tabular-nums">${order.orderId}</h3>
+                                    <p class="text-xs text-mocha/70">${order.date} · Pago: <strong class="text-espresso">${order.paymentMethod}</strong></p>
+                                </div>
+                                <span class="px-3 py-1 rounded-full border text-[11px] font-semibold uppercase tracking-wider ${badgeClass}">${order.status}</span>
+                            </div>
+
+                            <div class="mt-3 text-xs text-mocha space-y-1">
+                                <p><strong class="text-espresso">${order.customer.name}</strong> · ${order.customer.phone}</p>
+                                <p class="text-mocha/75">${order.customer.address}</p>
+                            </div>
+
+                            <ul class="mt-4 pt-3 border-t border-warmBorder/60 space-y-1.5 text-xs text-mocha">
+                                ${order.items.map(i => `
+                                    <li class="flex justify-between gap-2">
+                                        <span>${i.qty}× <strong class="text-espresso">${i.name}</strong> (${i.size})</span>
+                                        <span class="font-semibold tabular-nums">${formatCOP(i.unitPrice * i.qty)}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+
+                        <div class="pt-4 border-t border-warmBorder flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <span class="block text-[10px] uppercase tracking-widest text-mocha/70">Total</span>
+                                <span class="font-editorial text-2xl font-bold text-goldDark tabular-nums">${formatCOP(order.total)}</span>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <button onclick="updateOrderStatus('${order.id}', 'En preparación')" class="px-3 py-1.5 rounded-full text-[11px] font-semibold border transition-colors ${order.status === 'En preparación' ? 'bg-espresso text-gold border-espresso' : 'bg-white text-mocha border-warmBorder hover:border-gold'}">Preparando</button>
+                                <button onclick="updateOrderStatus('${order.id}', 'Listo para entrega')" class="px-3 py-1.5 rounded-full text-[11px] font-semibold border transition-colors ${order.status === 'Listo para entrega' ? 'bg-espresso text-gold border-espresso' : 'bg-white text-mocha border-warmBorder hover:border-gold'}">Listo</button>
+                                <button onclick="updateOrderStatus('${order.id}', 'Entregado')" class="px-3 py-1.5 rounded-full text-[11px] font-semibold border transition-colors ${order.status === 'Entregado' ? 'bg-espresso text-gold border-espresso' : 'bg-white text-mocha border-warmBorder hover:border-gold'}">Entregado</button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function renderInventory() {
+            const tbody = document.getElementById('inventoryTableBody');
+            const categoryNames = { clasico: 'Clásicos & Intensos', dulce: 'Aromas Dulces', especiado: 'Especiados & Fríos' };
+
+            tbody.innerHTML = inventory.map(item => {
+                const stockBadge = item.stock === 0
+                    ? '<span class="px-2.5 py-1 rounded-full bg-red-100 text-red-800 text-[11px] font-semibold">Agotado</span>'
+                    : item.stock <= 8
+                    ? '<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-[11px] font-semibold">Stock bajo</span>'
+                    : '<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold">Óptimo</span>';
+
+                return `
+                    <tr class="hover:bg-cream/40 transition-colors">
+                        <td class="py-4 px-6">
+                            <div class="flex items-center gap-3">
+                                <img src="${item.image}" alt="${item.name}" class="w-11 h-11 rounded-xl object-cover border border-warmBorder shrink-0">
+                                <span class="font-editorial text-xl font-semibold text-espresso">${item.name}</span>
+                            </div>
+                        </td>
+                        <td class="py-4 px-4 text-xs text-mocha">${categoryNames[item.category] || item.category}</td>
+                        <td class="py-4 px-4 font-semibold text-goldDark tabular-nums">${formatCOP(item.price)}</td>
+                        <td class="py-4 px-4">
+                            <div class="inline-flex items-center gap-2 bg-cream rounded-full px-2.5 py-1 border border-warmBorder">
+                                <button onclick="adjustStock('${item.id}', -1)" class="w-5 h-5 rounded-full hover:bg-white text-espresso font-bold">−</button>
+                                <span class="min-w-[24px] text-center font-semibold text-espresso tabular-nums">${item.stock}</span>
+                                <button onclick="adjustStock('${item.id}', 1)" class="w-5 h-5 rounded-full hover:bg-white text-espresso font-bold">+</button>
+                            </div>
+                        </td>
+                        <td class="py-4 px-4">${stockBadge}</td>
+                        <td class="py-4 px-6 text-right">
+                            <button onclick="toggleAvailability('${item.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${item.available ? 'bg-espresso text-gold border-espresso' : 'bg-white text-mocha border-warmBorder'}">
+                                <i data-lucide="${item.available ? 'eye' : 'eye-off'}" class="w-3.5 h-3.5"></i>
+                                <span>${item.available ? 'Activo' : 'Oculto'}</span>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function renderAll() {
+            renderMetrics();
+            renderOrders();
+            renderInventory();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function openAddCoffeeModal() {
+            const m = document.getElementById('addCoffeeModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeAddCoffeeModal() {
+            const m = document.getElementById('addCoffeeModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        document.getElementById('newCoffeeForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const newItem = {
+                id: String(Date.now()),
+                name: document.getElementById('newCoffeeName').value.trim(),
+                price: parseInt(document.getElementById('newCoffeePrice').value, 10),
+                stock: parseInt(document.getElementById('newCoffeeStock').value, 10),
+                category: document.getElementById('newCoffeeCategory').value,
+                available: true,
+                image: 'https://lh3.googleusercontent.com/aida/ALJJyrCFAF-2LiCPnuHLVReefOcXL-yEZFxFsrgKege0GnZTkoGQILUycAe9cmLJlc8yLzrLfwSJQRpdi1hTud5kt7xiaYmUeGo6IRNfNI5xYHjDFDs2wCHl_gSlKJGaGhxwDGDXTx1uZs-YQQZSEu0X6W4OIzwL5bPCqaZz00OeNc3Ak3sRYH4MzZ0fysYDEJhGS9YiKpGDyjyN3DWsURgrb11n-RWZtoK6pDDiFjNgXNRggNXyI6DDp904'
+            };
+
+            inventory.unshift(newItem);
+            safeSetStorage('esdlv_admin_inventory', inventory);
+
+            if (firebaseEnabled && db) {
+                try { await db.collection('inventario_cafes').add(newItem); } catch (err) {}
+            }
+
+            closeAddCoffeeModal();
+            switchAdminTab('inventory');
+            renderAll();
+            showToast(`${newItem.name} agregado al inventario`);
+            e.target.reset();
+        });
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2500);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initFirebase();
+            renderAll();
+        });
+    </script>
+
+
+</body></html>

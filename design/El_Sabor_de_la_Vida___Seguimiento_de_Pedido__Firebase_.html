@@ -1,0 +1,418 @@
+<!DOCTYPE html><html lang="es" class="scroll-smooth"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seguimiento en Vivo | El Sabor de la Vida — Firebase</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Editorial Francesa -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+    
+    <!-- Iconos Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Firebase App & Firestore (Compat) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ivory: '#FAF7F2',
+                        cream: '#F3EDE2',
+                        espresso: '#1C1613',
+                        mocha: '#3B2B23',
+                        gold: '#C6A35F',
+                        goldLight: '#DEC387',
+                        goldDark: '#9E7E3D',
+                        warmBorder: '#E5DCCB',
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF7F2;
+            color: #1C1613;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+        .font-editorial {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+        }
+        .paper-texture {
+            background-image: radial-gradient(rgba(198, 163, 95, 0.08) 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes floatSteam {
+            0%, 100% { transform: translateY(0) scaleY(1); opacity: 0.7; }
+            50% { transform: translateY(-4px) scaleY(1.08); opacity: 1; }
+        }
+        .animate-fade-up { animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .steam-path { animation: floatSteam 3s ease-in-out infinite; transform-origin: center bottom; }
+        .steam-path-2 { animation: floatSteam 3.4s ease-in-out 0.6s infinite; transform-origin: center bottom; }
+        [hidden] { display: none !important; }
+    </style>
+</head>
+<body class="paper-texture antialiased min-h-screen flex flex-col selection:bg-gold/30 selection:text-espresso">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="sticky top-0 z-40 bg-espresso text-ivory border-b border-gold/25 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+            
+            <a href="../parisino-firebase/ElSaborDeLaVidaParisino.html" class="flex items-center gap-3 group">
+                <div class="w-11 h-11 rounded-full border border-gold/60 flex items-center justify-center bg-espresso group-hover:border-gold transition-colors">
+                    <svg class="w-7 h-7 text-gold" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path class="steam-path" d="M26 20C26 16 29 14 27 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+                        <path class="steam-path-2" d="M35 18C35 14 38 12 36 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+                        <path d="M16 27H44V35C44 43.2843 37.2843 50 29 50H31C22.7157 50 16 43.2843 16 35V27Z" stroke="currentColor" stroke-width="2" fill="rgba(198,163,95,0.12)"></path>
+                        <path d="M44 30H48C51.3137 30 54 32.6863 54 36C54 39.3137 51.3137 42 48 42H43" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                        <path d="M12 53H48" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                        <circle cx="30" cy="36" r="2" fill="currentColor"></circle>
+                    </svg>
+                </div>
+                <div class="leading-tight">
+                    <span class="block font-editorial text-xl sm:text-2xl font-semibold tracking-wide text-ivory">El Sabor de la Vida</span>
+                    <span class="block text-[9px] uppercase tracking-[0.28em] text-gold font-medium">Seguimiento en Vivo · Sin Cuenta</span>
+                </div>
+            </a>
+
+            <div class="flex items-center gap-3">
+                <div class="hidden md:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-gold/30 text-[11px] text-ivory/85">
+                    <span id="fbDot" class="w-2 h-2 rounded-full bg-gold"></span>
+                    <span id="fbStatusText">Firestore · Tiempo Real</span>
+                </div>
+
+                <a href="../parisino-firebase/ElSaborDeLaVidaParisino.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-gold/40 text-ivory/90 hover:border-gold hover:text-gold text-xs uppercase tracking-wider transition-colors">
+                    <i data-lucide="coffee" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Volver a la Carta</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+
+        <!-- Buscador sin registro -->
+        <section class="bg-white border border-warmBorder rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-sm animate-fade-up">
+            <div>
+                <span class="text-goldDark text-xs uppercase tracking-[0.3em] font-semibold">Rastreo Instantáneo</span>
+                <h1 class="font-editorial text-3xl sm:text-4xl font-semibold text-espresso mt-1">
+                    Sigue tu Café Americano <span class="italic font-normal text-mocha">en tiempo real</span>
+                </h1>
+                <p class="text-xs sm:text-sm text-mocha/80 mt-1">Ingresa tu código de orden o teléfono. No necesitas iniciar sesión.</p>
+            </div>
+
+            <div class="flex flex-col gap-3">
+                <form id="lookupForm" class="flex items-center gap-2">
+                    <div class="relative flex-1 sm:w-72">
+                        <i data-lucide="search" class="w-4 h-4 text-mocha/60 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input id="searchInput" type="text" value="ESLV-842190" placeholder="Ej. ESLV-842190 o 314 552 8910" class="w-full pl-10 pr-4 py-3 rounded-full bg-ivory border border-warmBorder focus:border-gold focus:outline-none text-sm text-espresso">
+                    </div>
+                    <button type="submit" class="px-6 py-3 rounded-full bg-espresso text-gold font-semibold text-xs uppercase tracking-[0.18em] hover:bg-mocha transition-colors">
+                        Rastrear
+                    </button>
+                </form>
+
+                <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                    <span class="text-mocha/70">Órdenes recientes:</span>
+                    <button onclick="selectOrder(&#39;ESLV-842190&#39;)" class="quick-order-btn px-3 py-1 rounded-full bg-cream border border-gold text-espresso font-semibold tabular-nums">#ESLV-842190</button>
+                    <button onclick="selectOrder(&#39;ESLV-842179&#39;)" class="quick-order-btn px-3 py-1 rounded-full bg-white border border-warmBorder text-mocha hover:border-gold tabular-nums">#ESLV-842179</button>
+                    <button onclick="selectOrder(&#39;ESLV-842164&#39;)" class="quick-order-btn px-3 py-1 rounded-full bg-white border border-warmBorder text-mocha hover:border-gold tabular-nums">#ESLV-842164</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Panel Principal de Seguimiento -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start animate-fade-up">
+
+            <!-- Columna Izquierda: Estado en Vivo + Timeline (7 columnas) -->
+            <div class="lg:col-span-7 space-y-6">
+                <article class="bg-white border border-warmBorder rounded-3xl p-6 sm:p-8 shadow-sm space-y-8">
+                    <div class="flex flex-wrap items-start justify-between gap-4 border-b border-warmBorder pb-6">
+                        <div>
+                            <div class="flex items-center gap-2.5">
+                                <span id="liveOrderBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold/20 text-goldDark text-[11px] font-semibold uppercase tracking-wider">
+                                    <span class="w-2 h-2 rounded-full bg-goldDark animate-pulse"></span>
+                                    <span id="liveStatusLabel">En preparación</span>
+                                </span>
+                                <span id="liveOrderTime" class="text-xs text-mocha/70">Hoy, 8:24 a.m.</span>
+                            </div>
+                            <h2 id="liveOrderId" class="font-editorial text-4xl font-semibold text-espresso mt-2 tabular-nums">Orden #ESLV-842190</h2>
+                            <p id="liveEta" class="text-sm text-mocha/85 mt-1">Tu barista está extrayendo el espresso · Entrega estimada en <strong>6 minutos</strong>.</p>
+                        </div>
+
+                        <button onclick="simulateNextStage()" class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-warmBorder bg-cream/60 hover:border-gold text-xs font-semibold text-espresso transition-colors">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-goldDark"></i>
+                            <span>Simular avance</span>
+                        </button>
+                    </div>
+
+                    <!-- Línea de Tiempo de 4 Pasos -->
+                    <div id="timelineContainer" class="space-y-5"></div>
+
+                    <!-- Nota del Barista -->
+                    <div class="p-5 rounded-2xl bg-cream/70 border border-warmBorder flex items-start gap-4">
+                        <div class="w-10 h-10 rounded-full bg-espresso text-gold flex items-center justify-center shrink-0">
+                            <i data-lucide="sparkles" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-[11px] uppercase tracking-[0.2em] text-goldDark font-semibold">Nota de la Casa</p>
+                            <p class="font-editorial italic text-xl text-espresso mt-0.5">
+                                “Cada taza se muele y extrae justo antes de salir, para que llegue a tus manos con el alma intacta.”
+                            </p>
+                        </div>
+                    </div>
+                </article>
+            </div>
+
+            <!-- Columna Derecha: Detalle del Pedido y Pago (5 columnas) -->
+            <aside class="lg:col-span-5 space-y-6">
+                <article class="bg-white border border-warmBorder rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+                    <div class="flex items-center justify-between border-b border-warmBorder pb-4">
+                        <h3 class="font-editorial text-2xl font-semibold text-espresso">Detalle de tu Pedido</h3>
+                        <span id="livePayMethod" class="px-3 py-1 rounded-full bg-espresso text-gold text-[11px] font-semibold">Nequi</span>
+                    </div>
+
+                    <div id="liveItemsList" class="divide-y divide-warmBorder/70"></div>
+
+                    <div class="pt-4 border-t border-warmBorder space-y-2 text-sm">
+                        <div class="flex justify-between text-mocha/80">
+                            <span>Cliente</span>
+                            <strong id="liveCustomerName" class="text-espresso">Valentina Restrepo</strong>
+                        </div>
+                        <div class="flex justify-between text-mocha/80">
+                            <span>Entrega</span>
+                            <span id="liveCustomerAddress" class="text-right text-espresso">Calle 10 # 38-15, El Poblado</span>
+                        </div>
+                        <div class="flex justify-between items-baseline pt-3 border-t border-warmBorder">
+                            <span class="font-editorial text-xl font-semibold text-espresso">Total Pagado</span>
+                            <span id="liveOrderTotal" class="font-editorial text-3xl font-bold text-goldDark tabular-nums">$33.500 COP</span>
+                        </div>
+                    </div>
+
+                    <a href="#contacto" class="w-full py-3.5 rounded-full border border-warmBorder hover:border-gold bg-ivory text-espresso font-semibold text-xs uppercase tracking-[0.18em] transition-colors flex items-center justify-center gap-2">
+                        <i data-lucide="message-circle" class="w-4 h-4 text-goldDark"></i>
+                        <span>Contactar Boutique por WhatsApp</span>
+                    </a>
+                </article>
+            </aside>
+
+        </section>
+
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer id="contacto" class="bg-[#14100E] text-ivory/80 py-8 border-t border-gold/25 mt-auto">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+            <p>© 2026 El Sabor de la Vida · Sedes El Poblado y Laureles · WhatsApp +57 312 784 6532</p>
+            <p>Creado por <span class="text-gold font-medium">JhonEduar, Francisco Javier y Ares</span></p>
+        </div>
+    </footer>
+
+    <!-- ==================== JAVASCRIPT + FIREBASE FIRESTORE ==================== -->
+    <script data-stitch-original-script="17365d284f32ee5d===../../images/americano_vainilla.jpg|||f10e148127eef019===../../images/americano_huila.jpg|||ad8a4c6c786d5bb8===../../images/americano_caramelo.jpg|||968364f916c29d94===../../images/americano_frio.jpg|||f10e148127eef019===../../images/americano_huila.jpg">
+        const firebaseConfig = {
+            apiKey: "TU_API_KEY",
+            authDomain: "el-sabor-de-la-vida.firebaseapp.com",
+            projectId: "el-sabor-de-la-vida",
+            storageBucket: "el-sabor-de-la-vida.appspot.com",
+            messagingSenderId: "000000000000",
+            appId: "1:000000000000:web:000000000000"
+        };
+
+        let db = null;
+        let firebaseEnabled = false;
+
+        const sampleOrders = {
+            'ESLV-842190': {
+                orderId: 'ESLV-842190',
+                date: 'Hoy, 8:24 a.m.',
+                customer: { name: 'Valentina Restrepo', address: 'Calle 10 # 38-15, El Poblado', phone: '314 552 8910' },
+                paymentMethod: 'Nequi',
+                status: 'En preparación',
+                eta: 'Tu barista está extrayendo el espresso · Entrega estimada en 6 minutos.',
+                total: 33500,
+                items: [
+                    { qty: 2, name: 'Americano Vainilla Bourbon', size: 'Mediano (12 oz)', unitPrice: 12500, image: 'https://lh3.googleusercontent.com/aida/ALJJyrDo3VEeR8hlTJbMm-juCD67Gl8vBhD6c970ggYbtlTokN5aM4pfgMstq2LWxBTfn3q63Q3WQVYopczM2LckPgfzL55HmZqF-3wU5N64iKSp4W7q3HMzpxdBxDZqzN3spS6JbXiRllBTuYWwlxpjzoKIvVxEEcT9zogbBW9cOnf_FlhZDCWIkDA4-ISNlQ2fSNZOGTIXOGAwwPKQDx7JcokoP8uhlw8ZYJ2yccE7Dlntg-mxo6_Nvhe1iCES' },
+                    { qty: 1, name: 'Americano Clásico de Origen', size: 'Pequeño (8 oz)', unitPrice: 8500, image: 'https://lh3.googleusercontent.com/aida/ALJJyrBCKSIN8kCDcXrMCbLHyno1QzGfVbP-hdJ07QLRwFTdJjtomtI3eqW1usI8_W-c5nfagCESeub9rHEYuxjHIdpkejrjcpDAzV8B-ky6ISaF1CBvbpoiMAGhDM0ZipKnyIEZcY5rMZCpIQXJQb7xvKfq6tZmi07Zh509BsfLkGJKyHpeaywx2oLjJu9WpVI0Mv_1Q0Ys6HhY60t-PoUyV6VZiHSI9BuYA0UfEbMq_9anSp-qwl-Olk-bYQ' }
+                ]
+            },
+            'ESLV-842179': {
+                orderId: 'ESLV-842179',
+                date: 'Hoy, 7:55 a.m.',
+                customer: { name: 'Mariana Gómez', address: 'Recoger en Sede El Poblado', phone: '312 904 1138' },
+                paymentMethod: 'Daviplata',
+                status: 'Listo para entrega',
+                eta: '¡Tu café está listo! Puedes recogerlo en la barra de El Poblado.',
+                total: 23000,
+                items: [
+                    { qty: 2, name: 'Americano Caramelo Salado', size: 'Pequeño (8 oz)', unitPrice: 11500, image: 'https://lh3.googleusercontent.com/aida/ALJJyrCplGAoP6HcnFepx0nTV0Oqh1u98qt7H-r0CzqaZVPoQ9rVJpfOLgu6AwBHJRbfReN1pLs-NZAKrMXQO6eAy5t-vN7la3BwmPyS8KoKH64P_GmgcCkMdd11HiCoc7--IDa7PDflasZSZceGxomSwzNqmDo5QjlP-fw23KWHQ-2oCKCfYPLftfVu0HNlXSXwzB-A4q7SRkrT4wq16QBnECnKmOw6aykbL-6THQfYnVbJPfhs0hJ4xkA8iFat' }
+                ]
+            },
+            'ESLV-842164': {
+                orderId: 'ESLV-842164',
+                date: 'Hoy, 7:30 a.m.',
+                customer: { name: 'Andrés Felipe López', address: 'Cra. 43A # 5-40, Medellín', phone: '318 402 7765' },
+                paymentMethod: 'Efectivo',
+                status: 'Entregado',
+                eta: 'Pedido entregado con éxito. ¡Disfruta El Sabor de la Vida!',
+                total: 24500,
+                items: [
+                    { qty: 1, name: 'Americano Frío / Iced French Americano', size: 'Grande (16 oz)', unitPrice: 16000, image: 'https://lh3.googleusercontent.com/aida/ALJJyrA_TTccfbLlV9DG9QauRo8jkiOH6ltd-KUCsmGWFSv5fE-HjflBPwD6dwji1c1ytm8MG5ei5ZoTCarQSOB12KB1rGK0DYCqhoGqn_mdvDz55qVyOdnmYtNfQQ0hwlwiClV5CBVewnSvWYO-AVIhIN0uHMrHuVfcBBRUUJwdVZMu7eFVsskZboVu4ablNOB-_sVnQk0qCz8OOc37OPagcG0ufWvxIxJh8VEb18E_2QP8iXSeckC3aBBh' },
+                    { qty: 1, name: 'Americano Clásico de Origen', size: 'Pequeño (8 oz)', unitPrice: 8500, image: 'https://lh3.googleusercontent.com/aida/ALJJyrBCKSIN8kCDcXrMCbLHyno1QzGfVbP-hdJ07QLRwFTdJjtomtI3eqW1usI8_W-c5nfagCESeub9rHEYuxjHIdpkejrjcpDAzV8B-ky6ISaF1CBvbpoiMAGhDM0ZipKnyIEZcY5rMZCpIQXJQb7xvKfq6tZmi07Zh509BsfLkGJKyHpeaywx2oLjJu9WpVI0Mv_1Q0Ys6HhY60t-PoUyV6VZiHSI9BuYA0UfEbMq_9anSp-qwl-Olk-bYQ' }
+                ]
+            }
+        };
+
+        let currentOrder = sampleOrders['ESLV-842190'];
+
+        function formatCOP(val) {
+            return '$' + Number(val).toLocaleString('es-CO') + ' COP';
+        }
+
+        function initFirebase() {
+            try {
+                if (typeof firebase !== 'undefined' && firebaseConfig.apiKey !== 'TU_API_KEY') {
+                    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+                    db = firebase.firestore();
+                    firebaseEnabled = true;
+                    document.getElementById('fbStatusText').textContent = 'Conectado a Firebase Firestore';
+                    document.getElementById('fbDot').className = 'w-2 h-2 rounded-full bg-emerald-400';
+
+                    listenOrder(currentOrder.orderId);
+                }
+            } catch (e) {
+                firebaseEnabled = false;
+            }
+        }
+
+        function listenOrder(orderCode) {
+            if (!firebaseEnabled || !db) return;
+            db.collection('pedidos').where('orderId', '==', orderCode).limit(1).onSnapshot((snap) => {
+                if (!snap.empty) {
+                    currentOrder = snap.docs[0].data();
+                    renderOrder();
+                }
+            });
+        }
+
+        function selectOrder(code) {
+            document.getElementById('searchInput').value = code;
+            if (sampleOrders[code]) {
+                currentOrder = sampleOrders[code];
+                renderOrder();
+            }
+            listenOrder(code);
+        }
+
+        function simulateNextStage() {
+            const stages = ['Recibido', 'En preparación', 'Listo para entrega', 'Entregado'];
+            const idx = stages.indexOf(currentOrder.status);
+            const next = stages[(idx + 1) % stages.length];
+            currentOrder.status = next;
+            if (next === 'Recibido') currentOrder.eta = 'Orden confirmada en barra · Iniciando molienda en segundos.';
+            if (next === 'En preparación') currentOrder.eta = 'Tu barista está extrayendo el espresso · Entrega estimada en 6 minutos.';
+            if (next === 'Listo para entrega') currentOrder.eta = '¡Tu café está listo! En camino o disponible en barra.';
+            if (next === 'Entregado') currentOrder.eta = 'Pedido entregado con éxito. ¡Disfruta El Sabor de la Vida!';
+            renderOrder();
+        }
+
+        function renderTimeline(status) {
+            const stageIndex = status === 'Recibido' ? 0 : status === 'En preparación' ? 1 : status === 'Listo para entrega' ? 2 : 3;
+            const steps = [
+                { title: '1. Pedido Confirmado', desc: 'Orden recibida sin registro y pago verificado.', icon: 'check_circle', time: '8:24 a.m.' },
+                { title: '2. Molienda & Extracción', desc: 'Grano colombiano recién molido por nuestro barista.', icon: 'coffee', time: '8:25 a.m.' },
+                { title: '3. Listo para Entrega', desc: 'Empaque térmico sellado para conservar el aroma.', icon: 'package-check', time: stageIndex >= 2 ? '8:29 a.m.' : 'Estimado 8:29 a.m.' },
+                { title: '4. Entregado', desc: '¡A disfrutar cada sorbo de El Sabor de la Vida!', icon: 'sparkles', time: stageIndex >= 3 ? '8:32 a.m.' : 'Pendiente' }
+            ];
+
+            document.getElementById('timelineContainer').innerHTML = steps.map((step, i) => {
+                const done = i < stageIndex;
+                const active = i === stageIndex;
+                const circleClass = done
+                    ? 'bg-espresso text-gold border-espresso'
+                    : active
+                    ? 'bg-gold text-espresso border-gold ring-4 ring-gold/25'
+                    : 'bg-cream text-mocha/50 border-warmBorder';
+
+                return `
+                    <div class="flex items-start gap-4">
+                        <div class="w-10 h-10 rounded-full border flex items-center justify-center shrink-0 transition-all ${circleClass}">
+                            <i data-lucide="${done ? 'check' : step.icon}" class="w-4 h-4"></i>
+                        </div>
+                        <div class="flex-1 pb-4 ${i < steps.length - 1 ? 'border-b border-warmBorder/60' : ''}">
+                            <div class="flex items-center justify-between gap-2">
+                                <h4 class="font-editorial text-xl font-semibold ${active || done ? 'text-espresso' : 'text-mocha/55'}">${step.title}</h4>
+                                <span class="text-[11px] font-medium tabular-nums ${active ? 'text-goldDark font-semibold' : 'text-mocha/60'}">${step.time}</span>
+                            </div>
+                            <p class="text-xs mt-0.5 ${active || done ? 'text-mocha/80' : 'text-mocha/50'}">${step.desc}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderOrder() {
+            document.getElementById('liveOrderId').textContent = 'Orden #' + currentOrder.orderId;
+            document.getElementById('liveOrderTime').textContent = currentOrder.date;
+            document.getElementById('liveStatusLabel').textContent = currentOrder.status;
+            document.getElementById('liveEta').textContent = currentOrder.eta;
+            document.getElementById('livePayMethod').textContent = currentOrder.paymentMethod;
+            document.getElementById('liveCustomerName').textContent = currentOrder.customer.name;
+            document.getElementById('liveCustomerAddress').textContent = currentOrder.customer.address;
+            document.getElementById('liveOrderTotal').textContent = formatCOP(currentOrder.total);
+
+            document.getElementById('liveItemsList').innerHTML = currentOrder.items.map(item => `
+                <div class="py-3.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <img src="${item.image}" alt="${item.name}" class="w-14 h-14 rounded-xl object-cover border border-warmBorder shrink-0">
+                        <div>
+                            <p class="font-editorial text-lg font-semibold text-espresso leading-tight">${item.qty}× ${item.name}</p>
+                            <p class="text-xs text-mocha/70">${item.size}</p>
+                        </div>
+                    </div>
+                    <span class="text-sm font-semibold text-espresso tabular-nums">${formatCOP(item.unitPrice * item.qty)}</span>
+                </div>
+            `).join('');
+
+            renderTimeline(currentOrder.status);
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        document.getElementById('lookupForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const q = document.getElementById('searchInput').value.trim().replace('#', '');
+            if (!q) return;
+            if (sampleOrders[q]) {
+                currentOrder = sampleOrders[q];
+            } else {
+                currentOrder = { ...currentOrder, orderId: q };
+            }
+            renderOrder();
+            listenOrder(q);
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initFirebase();
+            renderOrder();
+        });
+    </script>
+
+
+</body></html>

@@ -1,0 +1,200 @@
+{
+  "entities": {
+    "CoffeeProduct": {
+      "title": "CoffeeProduct",
+      "description": "Variedad de Café Americano disponible en la carta y gestionada desde el inventario.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": ["clasico", "dulce", "especiado"]
+        },
+        "badge": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "price": {
+          "type": "number"
+        },
+        "stock": {
+          "type": "number"
+        },
+        "available": {
+          "type": "boolean"
+        },
+        "image": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "name", "category", "badge", "description", "price", "stock", "available", "image", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Pedido completo con datos de entrega del cliente (PII aislada para acceso exclusivo de administración).",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^ESLV-[0-9]{4,10}$"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "customer": {
+          "type": "object"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["Nequi", "Daviplata", "Tarjeta Crédito/Débito", "Efectivo"]
+        },
+        "items": {
+          "type": "array"
+        },
+        "total": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Recibido", "En preparación", "Listo para entrega", "Entregado"]
+        }
+      },
+      "required": ["orderId", "date", "createdAt", "updatedAt", "customer", "paymentMethod", "items", "total", "status"]
+    },
+    "OrderTracking": {
+      "title": "OrderTracking",
+      "description": "Vista pública sin PII para seguimiento en vivo de un pedido mediante su código único.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^ESLV-[0-9]{4,10}$"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "customerDisplay": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "deliveryZone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["Nequi", "Daviplata", "Tarjeta Crédito/Débito", "Efectivo"]
+        },
+        "items": {
+          "type": "array"
+        },
+        "total": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Recibido", "En preparación", "Listo para entrega", "Entregado"]
+        },
+        "eta": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        }
+      },
+      "required": ["orderId", "date", "createdAt", "updatedAt", "customerDisplay", "deliveryZone", "paymentMethod", "items", "total", "status", "eta"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Registro de administradores autorizados para gestionar pedidos e inventario.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        }
+      },
+      "required": ["uid", "email", "role"]
+    }
+  },
+  "firestore": {
+    "/inventario_cafes/{coffeeId}": {
+      "schema": { "$ref": "#/entities/CoffeeProduct" },
+      "description": "Catálogo público e inventario de variedades de café americano."
+    },
+    "/pedidos/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Órdenes con información completa de entrega (PII restringida a administración)."
+    },
+    "/order_tracking/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderTracking" },
+      "description": "Seguimiento en tiempo real de pedidos sin exposición de PII."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Lista de administradores autorizados."
+    }
+  }
+}

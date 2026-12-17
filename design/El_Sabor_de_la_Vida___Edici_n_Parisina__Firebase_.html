@@ -1,0 +1,1156 @@
+<!DOCTYPE html><html lang="es" class="scroll-smooth"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Sabor de la Vida | Café Americano de Autor — Medellín</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Editorial Francesa -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+    
+    <!-- Iconos Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Firebase App & Firestore (Compat) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ivory: '#FAF7F2',
+                        cream: '#F3EDE2',
+                        espresso: '#1C1613',
+                        mocha: '#3B2B23',
+                        gold: '#C6A35F',
+                        goldLight: '#DEC387',
+                        goldDark: '#9E7E3D',
+                        warmBorder: '#E5DCCB',
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF7F2;
+            color: #1C1613;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+        .font-editorial {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+        }
+        .paper-texture {
+            background-image: radial-gradient(rgba(198, 163, 95, 0.08) 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(28px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @keyframes floatSteam {
+            0%, 100% {
+                transform: translateY(0) scaleY(1);
+                opacity: 0.7;
+            }
+            50% {
+                transform: translateY(-4px) scaleY(1.08);
+                opacity: 1;
+            }
+        }
+        @keyframes slowZoom {
+            from { transform: scale(1.02); }
+            to { transform: scale(1.1); }
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .animate-fade-up-delay-1 {
+            animation: fadeUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+        }
+        .animate-fade-up-delay-2 {
+            animation: fadeUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+        }
+        .steam-path {
+            animation: floatSteam 3s ease-in-out infinite;
+            transform-origin: center bottom;
+        }
+        .steam-path-2 {
+            animation: floatSteam 3.4s ease-in-out 0.6s infinite;
+            transform-origin: center bottom;
+        }
+        .hero-bg-zoom {
+            animation: slowZoom 22s ease-in-out infinite alternate;
+        }
+        .coffee-card {
+            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s ease, border-color 0.4s ease;
+        }
+        .coffee-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 24px 48px -12px rgba(28, 22, 19, 0.14);
+            border-color: #C6A35F;
+        }
+        .coffee-card .card-img {
+            transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .coffee-card:hover .card-img {
+            transform: scale(1.08);
+        }
+        .french-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+        }
+        .french-divider::before,
+        .french-divider::after {
+            content: '';
+            height: 1px;
+            width: 56px;
+            background: linear-gradient(90deg, transparent, #C6A35F, transparent);
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #F3EDE2; }
+        ::-webkit-scrollbar-thumb { background: #C6A35F; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #9E7E3D; }
+        .drawer-backdrop { transition: opacity 0.35s ease; }
+        .drawer-panel { transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+        .toast-enter { transform: translateY(0) scale(1); opacity: 1; }
+        .reveal {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .animate-fade-up, .animate-fade-up-delay-1, .animate-fade-up-delay-2, .steam-path, .steam-path-2, .hero-bg-zoom {
+                animation: none;
+            }
+        }
+    </style>
+</head>
+<body class="paper-texture antialiased selection:bg-gold/30 selection:text-espresso">
+    <!-- ==================== HEADER / NAVEGACIÓN ==================== -->
+    <header id="navbar" class="fixed top-0 left-0 right-0 z-40 transition-all duration-500 bg-espresso/40 backdrop-blur-md border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            
+            <!-- Logotipo SVG Personalizado -->
+            <a href="#inicio" class="flex items-center gap-3 group focus:outline-none">
+                <div class="w-11 h-11 rounded-full border border-gold/60 flex items-center justify-center bg-espresso/60 group-hover:border-gold transition-colors">
+                    <svg class="w-7 h-7 text-gold" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path class="steam-path" d="M26 20C26 16 29 14 27 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+                        <path class="steam-path-2" d="M35 18C35 14 38 12 36 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+                        <path d="M16 27H44V35C44 43.2843 37.2843 50 29 50H31C22.7157 50 16 43.2843 16 35V27Z" stroke="currentColor" stroke-width="2" fill="rgba(198,163,95,0.12)"></path>
+                        <path d="M44 30H48C51.3137 30 54 32.6863 54 36C54 39.3137 51.3137 42 48 42H43" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                        <path d="M12 53H48" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                        <circle cx="30" cy="36" r="2" fill="currentColor"></circle>
+                    </svg>
+                </div>
+                <div class="leading-tight">
+                    <span class="block font-editorial text-xl sm:text-2xl font-semibold tracking-wide text-ivory">El Sabor de la Vida</span>
+                    <span class="block text-[9px] uppercase tracking-[0.28em] text-gold font-medium">Café Americano · Parisino</span>
+                </div>
+            </a>
+
+            <!-- Enlaces de navegación desktop -->
+            <nav class="hidden md:flex items-center gap-8 text-xs uppercase tracking-[0.2em] text-ivory/90 font-medium">
+                <a href="#inicio" class="hover:text-gold transition-colors">Inicio</a>
+                <a href="#frases" class="hover:text-gold transition-colors">Filosofía</a>
+                <a href="#carta" class="hover:text-gold transition-colors">Nuestra Carta</a>
+                <a href="#contacto" class="hover:text-gold transition-colors">Boutiques</a>
+            </nav>
+
+            <!-- Botón de Carrito / Mis Pedidos y Pagos -->
+            <div class="flex items-center gap-3">
+                <button onclick="openOrdersDrawer(&#39;history&#39;)" class="hidden sm:flex items-center gap-2 px-4 py-2 rounded-full border border-gold/40 text-ivory/90 hover:border-gold hover:text-gold text-xs uppercase tracking-wider transition-all duration-300">
+                    <i data-lucide="receipt" class="w-4 h-4"></i>
+                    <span>Mis Pedidos</span>
+                </button>
+                <button onclick="openOrdersDrawer(&#39;cart&#39;)" class="relative flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full bg-gold text-espresso font-semibold text-xs uppercase tracking-wider hover:bg-goldLight transition-all duration-300 shadow-lg shadow-gold/20">
+                    <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Pedido</span>
+                    <span id="headerCartCount" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1 rounded-full bg-espresso text-gold text-[11px] font-bold">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section id="inicio" class="relative min-h-screen flex items-center justify-center overflow-hidden bg-espresso text-ivory">
+        <div class="absolute inset-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCFAF-2LiCPnuHLVReefOcXL-yEZFxFsrgKege0GnZTkoGQILUycAe9cmLJlc8yLzrLfwSJQRpdi1hTud5kt7xiaYmUeGo6IRNfNI5xYHjDFDs2wCHl_gSlKJGaGhxwDGDXTx1uZs-YQQZSEu0X6W4OIzwL5bPCqaZz00OeNc3Ak3sRYH4MzZ0fysYDEJhGS9YiKpGDyjyN3DWsURgrb11n-RWZtoK6pDDiFjNgXNRggNXyI6DDp904" alt="Café americano recién preparado" class="w-full h-full object-cover hero-bg-zoom opacity-55" data-stitch-original-src="7c45765f86064474===../../images/americano_hero.jpg">
+            <div class="absolute inset-0 bg-gradient-to-b from-espresso/80 via-espresso/50 to-espresso"></div>
+        </div>
+
+        <div class="pointer-events-none absolute inset-4 sm:inset-8 border border-gold/20 rounded-sm"></div>
+
+        <div class="relative z-10 max-w-4xl mx-auto px-6 text-center pt-20">
+            <div class="french-divider mb-6 animate-fade-up">
+                <span class="text-gold text-xs uppercase tracking-[0.35em] font-medium">Maison de Café · Medellín</span>
+            </div>
+            <h1 class="font-editorial text-5xl sm:text-7xl lg:text-8xl font-semibold tracking-tight leading-[1.05] text-ivory animate-fade-up-delay-1">
+                El Sabor <span class="italic text-gold font-normal">de la Vida</span>
+            </h1>
+            <p class="mt-6 max-w-2xl mx-auto text-base sm:text-lg text-ivory/85 font-light leading-relaxed animate-fade-up-delay-2">
+                Donde el arte del Café Americano colombiano se encuentra con la elegancia atemporal de los salones parisinos. Cada taza es un instante diseñado para despertar tus sentidos.
+            </p>
+
+            <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4 animate-fade-up-delay-2">
+                <a href="#carta" class="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-gold text-espresso font-semibold text-xs uppercase tracking-[0.22em] hover:bg-goldLight transition-all duration-300 shadow-xl shadow-gold/20">
+                    <span>Descubrir nuestra carta</span>
+                    <i data-lucide="arrow-down" class="w-4 h-4"></i>
+                </a>
+                <button onclick="openOrdersDrawer(&#39;history&#39;)" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full border border-ivory/40 text-ivory hover:border-gold hover:text-gold text-xs uppercase tracking-[0.22em] transition-all duration-300 backdrop-blur-sm">
+                    <i data-lucide="credit-card" class="w-4 h-4"></i>
+                    <span>Mis Pedidos y Pagos</span>
+                </button>
+            </div>
+
+            <div class="mt-16 pt-8 border-t border-white/10 grid grid-cols-3 gap-4 max-w-xl mx-auto text-center animate-fade-up-delay-2">
+                <div>
+                    <p class="font-editorial text-2xl sm:text-3xl text-gold font-semibold">8</p>
+                    <p class="text-[10px] uppercase tracking-[0.2em] text-ivory/70">Variedades de Autor</p>
+                </div>
+                <div>
+                    <p class="font-editorial text-2xl sm:text-3xl text-gold font-semibold">100%</p>
+                    <p class="text-[10px] uppercase tracking-[0.2em] text-ivory/70">Origen Colombiano</p>
+                </div>
+                <div>
+                    <p class="font-editorial text-2xl sm:text-3xl text-gold font-semibold">0</p>
+                    <p class="text-[10px] uppercase tracking-[0.2em] text-ivory/70">Registro Requerido</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SECCIÓN DE FRASES INSPIRADORAS ==================== -->
+    <section id="frases" class="py-20 sm:py-28 bg-cream relative overflow-hidden border-b border-warmBorder">
+        <div class="max-w-4xl mx-auto px-6 text-center reveal">
+            <span class="text-goldDark text-xs uppercase tracking-[0.35em] font-semibold">L&#39;Art de Vivre</span>
+            
+            <div class="relative mt-8 min-h-[150px] sm:min-h-[130px] flex items-center justify-center">
+                <p id="quoteText" class="font-editorial italic text-2xl sm:text-4xl text-espresso leading-snug transition-all duration-700">
+                    “La vida es demasiado corta para beber un café cualquiera; merece ser saboreada sorbo a sorbo, como una tarde en París.”
+                </p>
+            </div>
+            <p id="quoteAuthor" class="mt-4 text-xs uppercase tracking-[0.28em] text-mocha/80 font-medium transition-all duration-700">
+                — Manifiesto El Sabor de la Vida
+            </p>
+
+            <div class="mt-8 flex items-center justify-center gap-4">
+                <button onclick="changeQuote(-1)" aria-label="Frase anterior" class="w-10 h-10 rounded-full border border-gold/50 flex items-center justify-center text-espresso hover:bg-gold hover:border-gold transition-all">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+                <div id="quoteDots" class="flex items-center gap-2"></div>
+                <button onclick="changeQuote(1)" aria-label="Siguiente frase" class="w-10 h-10 rounded-full border border-gold/50 flex items-center justify-center text-espresso hover:bg-gold hover:border-gold transition-all">
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== CATÁLOGO DE VARIEDADES DE CAFÉ AMERICANO ==================== -->
+    <section id="carta" class="py-24 sm:py-32 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-16 reveal">
+            <div class="french-divider mb-4">
+                <span class="text-goldDark text-xs uppercase tracking-[0.35em] font-semibold">La Carte</span>
+            </div>
+            <h2 class="font-editorial text-4xl sm:text-5xl lg:text-6xl font-semibold text-espresso">
+                Nuestras Variedades de <span class="italic font-normal text-mocha">Café Americano</span>
+            </h2>
+            <p class="mt-4 text-mocha/80 text-sm sm:text-base leading-relaxed">
+                Cada preparación es extraída al momento con granos de altura y notas aromáticas seleccionadas. Haz clic en cualquier variedad para personalizar tu tamaño o añadir notas especiales.
+            </p>
+        </div>
+
+        <!-- Filtros elegantes -->
+        <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-12 reveal">
+            <button onclick="filterCoffees(&#39;todos&#39;)" data-filter="todos" class="filter-btn px-5 py-2 rounded-full text-xs uppercase tracking-[0.18em] font-semibold transition-all bg-espresso text-gold border border-espresso">Todos</button>
+            <button onclick="filterCoffees(&#39;clasico&#39;)" data-filter="clasico" class="filter-btn px-5 py-2 rounded-full text-xs uppercase tracking-[0.18em] font-medium transition-all bg-transparent text-mocha border border-warmBorder hover:border-gold">Clásicos &amp; Intensos</button>
+            <button onclick="filterCoffees(&#39;dulce&#39;)" data-filter="dulce" class="filter-btn px-5 py-2 rounded-full text-xs uppercase tracking-[0.18em] font-medium transition-all bg-transparent text-mocha border border-warmBorder hover:border-gold">Aromas Dulces</button>
+            <button onclick="filterCoffees(&#39;especiado&#39;)" data-filter="especiado" class="filter-btn px-5 py-2 rounded-full text-xs uppercase tracking-[0.18em] font-medium transition-all bg-transparent text-mocha border border-warmBorder hover:border-gold">Especiados &amp; Fríos</button>
+        </div>
+
+        <!-- Grid de tarjetas de café -->
+        <div id="coffeeGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8"></div>
+    </section>
+
+    <!-- ==================== SECCIÓN DE EXPERIENCIA / CTA INTERMEDIO ==================== -->
+    <section class="relative py-24 bg-espresso text-ivory overflow-hidden">
+        <div class="absolute inset-0 opacity-20">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBgq1paazt4AMdqx9E6hpvnAtX2C9PcDiimiveQLHXomG_N4xGAHe9VDsr6CeZaJDaiC7KRlwnUdG_HSPI4Jv0vun5IE1fs4Ypuqg4lfxZcux8HQ03M8sr5Byxf2snuECII7-wNkEpvEt7WnHPSnQnt7o92tBt-tKBJzpfHJ4kPQgtgcSZkHbYr5jfdRG207GNn91TpfZ33glt1kCTi_ves8uHRqYf4LIuqUMY9_6md8aJD8RGTM3jYyeQ" alt="Ambiente de café parisino" class="w-full h-full object-cover" data-stitch-original-src="f488bf622a0b0c67===../../images/americano_sierra.jpg">
+        </div>
+        <div class="relative z-10 max-w-5xl mx-auto px-6 text-center reveal">
+            <i data-lucide="sparkles" class="w-8 h-8 text-gold mx-auto mb-5"></i>
+            <h3 class="font-editorial text-3xl sm:text-5xl font-semibold leading-tight">
+                “El aroma de un buen café americano no solo despierta el cuerpo, <span class="italic text-gold font-normal">abraza el alma</span>.”
+            </h3>
+            <p class="mt-5 text-ivory/75 max-w-xl mx-auto text-sm sm:text-base">
+                Realiza tu pedido en segundos sin necesidad de crear cuenta. Tus órdenes se sincronizan automáticamente en Firebase Firestore y se respaldan en tu dispositivo.
+            </p>
+            <button onclick="openOrdersDrawer(&#39;cart&#39;)" class="mt-8 inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gold text-espresso font-semibold text-xs uppercase tracking-[0.22em] hover:bg-goldLight transition-all shadow-xl">
+                <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                <span>Ver mi pedido y pagar</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER / DIRECCIONES, CONTACTOS Y CREADORES ==================== -->
+    <footer id="contacto" class="bg-[#14100E] text-ivory/90 pt-20 pb-12 border-t border-gold/25">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 pb-16 border-b border-white/10">
+                
+                <div class="space-y-5">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-full border border-gold/70 flex items-center justify-center bg-espresso">
+                            <svg class="w-7 h-7 text-gold" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M26 20C26 16 29 14 27 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+                                <path d="M35 18C35 14 38 12 36 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+                                <path d="M16 27H44V35C44 43.2843 37.2843 50 29 50H31C22.7157 50 16 43.2843 16 35V27Z" stroke="currentColor" stroke-width="2" fill="rgba(198,163,95,0.12)"></path>
+                                <path d="M44 30H48C51.3137 30 54 32.6863 54 36C54 39.3137 51.3137 42 48 42H43" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                                <path d="M12 53H48" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h4 class="font-editorial text-2xl text-ivory font-semibold">El Sabor de la Vida</h4>
+                            <p class="text-[10px] uppercase tracking-[0.26em] text-gold">Café Americano de Autor</p>
+                        </div>
+                    </div>
+                    <p class="text-sm text-ivory/65 leading-relaxed">
+                        Un rincón de inspiración francesa en Medellín dedicado a exaltar la pureza, aroma y elegancia del Café Americano.
+                    </p>
+                </div>
+
+                <div>
+                    <h5 class="font-editorial text-xl text-gold mb-5">Nuestras Boutiques</h5>
+                    <ul class="space-y-4 text-sm text-ivory/75">
+                        <li class="flex items-start gap-3">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-gold shrink-0 mt-1"></i>
+                            <div>
+                                <p class="text-ivory font-medium">Sede El Poblado</p>
+                                <p class="text-xs text-ivory/60">Calle 10 # 37-28, Parque Lleras<br>Medellín, Antioquia, Colombia</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-gold shrink-0 mt-1"></i>
+                            <div>
+                                <p class="text-ivory font-medium">Sede Laureles</p>
+                                <p class="text-xs text-ivory/60">Circular 73B # 39-14, Segundo Parque<br>Medellín, Antioquia, Colombia</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h5 class="font-editorial text-xl text-gold mb-5">Contacto &amp; Horarios</h5>
+                    <ul class="space-y-3 text-sm text-ivory/75">
+                        <li class="flex items-center gap-3">
+                            <i data-lucide="phone" class="w-4 h-4 text-gold"></i>
+                            <span>+57 300 458 9210</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i data-lucide="message-circle" class="w-4 h-4 text-gold"></i>
+                            <span>WhatsApp: +57 312 784 6532</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i data-lucide="mail" class="w-4 h-4 text-gold"></i>
+                            <span>contacto@elsabordelavida.co</span>
+                        </li>
+                        <li class="flex items-start gap-3 pt-1">
+                            <i data-lucide="clock" class="w-4 h-4 text-gold mt-0.5"></i>
+                            <span class="text-xs text-ivory/65">Lun – Sáb: 7:00 a.m. – 9:00 p.m.<br>Dom y Festivos: 8:30 a.m. – 7:00 p.m.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h5 class="font-editorial text-xl text-gold mb-5">Síguenos</h5>
+                    <div class="flex items-center gap-3 mb-8">
+                        <a href="#contacto" aria-label="Instagram" class="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center hover:border-gold hover:text-gold transition-colors">
+                            <i data-lucide="instagram" class="w-4 h-4"></i>
+                        </a>
+                        <a href="#contacto" aria-label="Facebook" class="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center hover:border-gold hover:text-gold transition-colors">
+                            <i data-lucide="facebook" class="w-4 h-4"></i>
+                        </a>
+                        <a href="#contacto" aria-label="Correo" class="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center hover:border-gold hover:text-gold transition-colors">
+                            <i data-lucide="mail" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-white/5 border border-gold/25">
+                        <p class="text-[10px] uppercase tracking-[0.25em] text-gold mb-1">Fundadores &amp; Creadores</p>
+                        <p class="font-editorial text-lg text-ivory leading-snug">
+                            JhonEduar · Francisco Javier · Ares
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-ivory/50">
+                <p>© 2026 El Sabor de la Vida. Todos los derechos reservados.</p>
+                <p>Creado con pasión por <span class="text-gold font-medium">JhonEduar, Francisco Javier y Ares</span>.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL DE DETALLE DE CAFÉ ==================== -->
+    <div id="coffeeModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div onclick="closeCoffeeModal()" class="absolute inset-0 bg-espresso/75 backdrop-blur-sm"></div>
+        <div class="relative z-10 w-full max-w-3xl bg-ivory rounded-3xl overflow-hidden shadow-2xl border border-gold/30 grid grid-cols-1 md:grid-cols-2 animate-fade-up">
+            
+            <button onclick="closeCoffeeModal()" class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-espresso/70 text-ivory hover:bg-gold hover:text-espresso flex items-center justify-center transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="relative h-64 md:h-auto bg-espresso">
+                <img id="modalImg" src alt class="w-full h-full object-cover">
+                <div class="absolute bottom-4 left-4">
+                    <span id="modalBadge" class="px-3 py-1 rounded-full bg-espresso/80 backdrop-blur-sm text-gold text-[10px] uppercase tracking-[0.2em] border border-gold/40"></span>
+                </div>
+            </div>
+
+            <div class="p-6 sm:p-8 flex flex-col justify-between">
+                <div>
+                    <h3 id="modalTitle" class="font-editorial text-3xl font-semibold text-espresso"></h3>
+                    <p id="modalPrice" class="mt-1 text-xl font-semibold text-goldDark"></p>
+                    <p id="modalDesc" class="mt-3 text-sm text-mocha/85 leading-relaxed"></p>
+
+                    <div class="mt-6">
+                        <label class="block text-[11px] uppercase tracking-[0.2em] font-semibold text-mocha mb-2">Elige tu tamaño</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" onclick="selectSize(&#39;Pequeño (8 oz)&#39;, 0)" data-size="Pequeño (8 oz)" class="size-btn py-2.5 px-2 rounded-xl border text-xs font-medium transition-all border-warmBorder text-mocha hover:border-gold">
+                                8 oz <span class="block text-[10px] opacity-70">Base</span>
+                            </button>
+                            <button type="button" onclick="selectSize(&#39;Mediano (12 oz)&#39;, 2000)" data-size="Mediano (12 oz)" class="size-btn py-2.5 px-2 rounded-xl border text-xs font-medium transition-all border-espresso bg-espresso text-gold">
+                                12 oz <span class="block text-[10px] opacity-80">+$2.000</span>
+                            </button>
+                            <button type="button" onclick="selectSize(&#39;Grande (16 oz)&#39;, 3500)" data-size="Grande (16 oz)" class="size-btn py-2.5 px-2 rounded-xl border text-xs font-medium transition-all border-warmBorder text-mocha hover:border-gold">
+                                16 oz <span class="block text-[10px] opacity-70">+$3.500</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mt-5">
+                        <label for="modalNotes" class="block text-[11px] uppercase tracking-[0.2em] font-semibold text-mocha mb-2">Notas especiales (opcional)</label>
+                        <input id="modalNotes" type="text" placeholder="Ej: Poco azúcar, extra caliente, leche de almendras..." class="w-full px-4 py-2.5 rounded-xl bg-white border border-warmBorder focus:border-gold focus:outline-none text-sm text-espresso">
+                    </div>
+                </div>
+
+                <button onclick="addSelectedCoffeeToCart()" class="mt-6 w-full py-3.5 rounded-full bg-espresso text-gold hover:bg-mocha font-semibold text-xs uppercase tracking-[0.22em] transition-all flex items-center justify-center gap-2 shadow-lg">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Añadir al pedido · <span id="modalTotalBtn"></span></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== DRAWER DE CARRITO, PAGOS E HISTORIAL (FIREBASE) ==================== -->
+    <div id="ordersDrawer" class="fixed inset-0 z-50 hidden">
+        <div onclick="closeOrdersDrawer()" class="drawer-backdrop absolute inset-0 bg-espresso/70 backdrop-blur-sm opacity-0"></div>
+        <aside class="drawer-panel absolute top-0 right-0 h-full w-full max-w-md bg-ivory shadow-2xl border-l border-gold/30 flex flex-col translate-x-full">
+            
+            <div class="p-6 border-b border-warmBorder flex items-center justify-between bg-cream/60">
+                <div>
+                    <h3 class="font-editorial text-2xl font-semibold text-espresso">Mi Experiencia</h3>
+                    <p id="firebaseStatusLabel" class="text-[11px] uppercase tracking-[0.18em] text-goldDark">Firebase Firestore · Sin registro</p>
+                </div>
+                <button onclick="closeOrdersDrawer()" class="w-9 h-9 rounded-full border border-warmBorder flex items-center justify-center text-espresso hover:bg-espresso hover:text-gold transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 border-b border-warmBorder bg-white/50">
+                <button id="tabCart" onclick="switchDrawerTab(&#39;cart&#39;)" class="py-3.5 text-xs uppercase tracking-[0.18em] font-semibold border-b-2 border-gold text-espresso transition-colors">
+                    Mi Carrito (<span id="drawerCartCount">0</span>)
+                </button>
+                <button id="tabHistory" onclick="switchDrawerTab(&#39;history&#39;)" class="py-3.5 text-xs uppercase tracking-[0.18em] font-medium border-b-2 border-transparent text-mocha/70 hover:text-espresso transition-colors">
+                    Mis Pedidos (<span id="drawerHistoryCount">0</span>)
+                </button>
+            </div>
+
+            <div id="cartView" class="flex-1 overflow-y-auto p-6 space-y-6">
+                <div id="cartItemsContainer" class="space-y-4"></div>
+
+                <div id="checkoutSection" class="hidden pt-6 border-t border-warmBorder space-y-5">
+                    <div class="flex items-center justify-between text-espresso">
+                        <span class="font-editorial text-2xl font-semibold">Total a pagar</span>
+                        <span id="cartTotalDisplay" class="text-2xl font-bold text-goldDark">$0 COP</span>
+                    </div>
+
+                    <div class="space-y-3">
+                        <h4 class="text-[11px] uppercase tracking-[0.22em] font-semibold text-mocha">Datos de entrega</h4>
+                        <input id="custName" type="text" placeholder="Tu nombre completo" class="w-full px-4 py-2.5 rounded-xl bg-white border border-warmBorder focus:border-gold focus:outline-none text-sm">
+                        <input id="custAddress" type="text" placeholder="Dirección de entrega en Medellín" class="w-full px-4 py-2.5 rounded-xl bg-white border border-warmBorder focus:border-gold focus:outline-none text-sm">
+                        <input id="custPhone" type="tel" placeholder="Teléfono / WhatsApp" class="w-full px-4 py-2.5 rounded-xl bg-white border border-warmBorder focus:border-gold focus:outline-none text-sm">
+                    </div>
+
+                    <div class="space-y-3">
+                        <h4 class="text-[11px] uppercase tracking-[0.22em] font-semibold text-mocha">Método de pago</h4>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button type="button" onclick="selectPayment(&#39;Nequi&#39;)" data-pay="Nequi" class="pay-btn py-2.5 px-3 rounded-xl border text-xs font-semibold transition-all border-espresso bg-espresso text-gold">Nequi</button>
+                            <button type="button" onclick="selectPayment(&#39;Daviplata&#39;)" data-pay="Daviplata" class="pay-btn py-2.5 px-3 rounded-xl border text-xs font-medium transition-all border-warmBorder bg-white text-mocha hover:border-gold">Daviplata</button>
+                            <button type="button" onclick="selectPayment(&#39;Tarjeta Crédito/Débito&#39;)" data-pay="Tarjeta Crédito/Débito" class="pay-btn py-2.5 px-3 rounded-xl border text-xs font-medium transition-all border-warmBorder bg-white text-mocha hover:border-gold">Tarjeta</button>
+                            <button type="button" onclick="selectPayment(&#39;Efectivo&#39;)" data-pay="Efectivo" class="pay-btn py-2.5 px-3 rounded-xl border text-xs font-medium transition-all border-warmBorder bg-white text-mocha hover:border-gold">Efectivo</button>
+                        </div>
+                    </div>
+
+                    <p id="checkoutError" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></p>
+
+                    <button id="confirmOrderBtn" onclick="confirmOrder()" class="w-full py-4 rounded-full bg-gold text-espresso font-bold text-xs uppercase tracking-[0.22em] hover:bg-goldLight transition-all shadow-lg flex items-center justify-center gap-2">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                        <span>Confirmar y Pagar</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="historyView" class="hidden flex-1 overflow-y-auto p-6 space-y-4">
+                <div id="historyItemsContainer" class="space-y-4"></div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- ==================== MODAL DE CONFIRMACIÓN DE PAGO ==================== -->
+    <div id="successModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4">
+        <div class="absolute inset-0 bg-espresso/80 backdrop-blur-sm"></div>
+        <div class="relative z-10 w-full max-w-md bg-ivory rounded-3xl p-8 text-center border border-gold/40 shadow-2xl animate-fade-up">
+            <div class="w-16 h-16 rounded-full bg-gold/20 text-goldDark flex items-center justify-center mx-auto mb-5">
+                <i data-lucide="check" class="w-9 h-9"></i>
+            </div>
+            <h3 class="font-editorial text-3xl font-semibold text-espresso">¡Pedido Confirmado!</h3>
+            <p class="mt-2 text-sm text-mocha/85">
+                Gracias por elegir <strong class="text-espresso">El Sabor de la Vida</strong>. Tu café americano ha quedado guardado y está siendo preparado con el mayor esmero.
+            </p>
+            <div id="successOrderSummary" class="mt-5 p-4 rounded-2xl bg-cream border border-warmBorder text-xs text-left space-y-1.5 text-mocha"></div>
+            <button onclick="closeSuccessModal()" class="mt-6 w-full py-3.5 rounded-full bg-espresso text-gold font-semibold text-xs uppercase tracking-[0.22em] hover:bg-mocha transition-all">
+                Ver en Mis Pedidos
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== BOTÓN FLOTANTE MÓVIL ==================== -->
+    <button onclick="openOrdersDrawer(&#39;cart&#39;)" class="fixed bottom-5 right-5 sm:hidden z-30 w-14 h-14 rounded-full bg-espresso text-gold border border-gold/50 shadow-2xl flex items-center justify-center">
+        <i data-lucide="shopping-bag" class="w-6 h-6"></i>
+        <span id="fabCartCount" class="absolute -top-1 -right-1 min-w-[22px] h-[22px] px-1 rounded-full bg-gold text-espresso text-[11px] font-bold flex items-center justify-center">0</span>
+    </button>
+
+    <!-- ==================== NOTIFICACIÓN TOAST ==================== -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] pointer-events-none transition-all duration-300 opacity-0 translate-y-4">
+        <div class="flex items-center gap-3 px-5 py-3 rounded-full bg-espresso text-ivory border border-gold/50 shadow-2xl text-xs font-medium">
+            <i data-lucide="sparkles" class="w-4 h-4 text-gold"></i>
+            <span id="toastMessage">Añadido al pedido</span>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT + FIREBASE FIRESTORE ==================== -->
+    <script data-stitch-original-script="f10e148127eef019===../../images/americano_huila.jpg|||17365d284f32ee5d===../../images/americano_vainilla.jpg|||7c45765f86064474===../../images/americano_hero.jpg|||ad8a4c6c786d5bb8===../../images/americano_caramelo.jpg|||04bba8b8be37f328===../../images/americano_panela.jpg|||da6973f55ec6e2ed===../../images/americano_naranja.jpg|||f488bf622a0b0c67===../../images/americano_sierra.jpg|||968364f916c29d94===../../images/americano_frio.jpg">
+        // 1. Configuración de Firebase Firestore
+        // Reemplaza estos valores con las credenciales de tu proyecto en Firebase Console
+        const firebaseConfig = {
+            apiKey: "TU_API_KEY",
+            authDomain: "el-sabor-de-la-vida.firebaseapp.com",
+            projectId: "el-sabor-de-la-vida",
+            storageBucket: "el-sabor-de-la-vida.appspot.com",
+            messagingSenderId: "000000000000",
+            appId: "1:000000000000:web:000000000000"
+        };
+
+        let db = null;
+        let firebaseEnabled = false;
+
+        function initFirebase() {
+            try {
+                if (typeof firebase !== 'undefined' && firebaseConfig.apiKey !== 'TU_API_KEY') {
+                    if (!firebase.apps.length) {
+                        firebase.initializeApp(firebaseConfig);
+                    }
+                    db = firebase.firestore();
+                    firebaseEnabled = true;
+                    const statusEl = document.getElementById('firebaseStatusLabel');
+                    if (statusEl) statusEl.textContent = 'Conectado a Firebase Firestore';
+
+                    // Escuchar pedidos en tiempo real desde la colección 'pedidos'
+                    db.collection('pedidos')
+                        .orderBy('createdAt', 'desc')
+                        .limit(20)
+                        .onSnapshot((snapshot) => {
+                            const remoteOrders = [];
+                            snapshot.forEach((doc) => {
+                                remoteOrders.push({ id: doc.id, ...doc.data() });
+                            });
+                            ordersHistory = remoteOrders;
+                            safeSetStorage('esdlv_orders', ordersHistory);
+                            updateCounters();
+                            if (!document.getElementById('historyView').classList.contains('hidden')) {
+                                renderHistory();
+                            }
+                        }, () => {
+                            firebaseEnabled = false;
+                        });
+                }
+            } catch (err) {
+                firebaseEnabled = false;
+            }
+        }
+
+        function safeGetStorage(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        function safeSetStorage(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+            } catch (e) {}
+        }
+
+        // Catálogo oficial de 8 variedades de Café Americano con imágenes locales
+        const coffees = [
+            {
+                id: 1,
+                name: 'Americano Clásico de Origen',
+                price: 8500,
+                category: 'clasico',
+                badge: 'Origen Único',
+                description: 'Extracción limpia y aterciopelada de granos colombianos de altura, con notas sutiles a cacao oscuro y final prolongado.',
+                image: 'https://lh3.googleusercontent.com/aida/ALJJyrBCKSIN8kCDcXrMCbLHyno1QzGfVbP-hdJ07QLRwFTdJjtomtI3eqW1usI8_W-c5nfagCESeub9rHEYuxjHIdpkejrjcpDAzV8B-ky6ISaF1CBvbpoiMAGhDM0ZipKnyIEZcY5rMZCpIQXJQb7xvKfq6tZmi07Zh509BsfLkGJKyHpeaywx2oLjJu9WpVI0Mv_1Q0Ys6HhY60t-PoUyV6VZiHSI9BuYA0UfEbMq_9anSp-qwl-Olk-bYQ'
+            },
+            {
+                id: 2,
+                name: 'Americano Vainilla Bourbon',
+                price: 10500,
+                category: 'dulce',
+                badge: 'Favorito Parisino',
+                description: 'Nuestro americano signature fusionado con infusión natural de vainilla de Madagascar para un aroma cálido y envolvente.',
+                image: 'https://lh3.googleusercontent.com/aida/ALJJyrDo3VEeR8hlTJbMm-juCD67Gl8vBhD6c970ggYbtlTokN5aM4pfgMstq2LWxBTfn3q63Q3WQVYopczM2LckPgfzL55HmZqF-3wU5N64iKSp4W7q3HMzpxdBxDZqzN3spS6JbXiRllBTuYWwlxpjzoKIvVxEEcT9zogbBW9cOnf_FlhZDCWIkDA4-ISNlQ2fSNZOGTIXOGAwwPKQDx7JcokoP8uhlw8ZYJ2yccE7Dlntg-mxo6_Nvhe1iCES'
+            },
+            {
+                id: 3,
+                name: 'Americano Avellana Tostada',
+                price: 11000,
+                category: 'dulce',
+                badge: 'Aromático',
+                description: 'Delicadas notas de avellana europea recién tostada que abrazan la acidez equilibrada de nuestro espresso largo.',
+                image: 'https://lh3.googleusercontent.com/aida/ALJJyrCFAF-2LiCPnuHLVReefOcXL-yEZFxFsrgKege0GnZTkoGQILUycAe9cmLJlc8yLzrLfwSJQRpdi1hTud5kt7xiaYmUeGo6IRNfNI5xYHjDFDs2wCHl_gSlKJGaGhxwDGDXTx1uZs-YQQZSEu0X6W4OIzwL5bPCqaZz00OeNc3Ak3sRYH4MzZ0fysYDEJhGS9YiKpGDyjyN3DWsURgrb11n-RWZtoK6pDDiFjNgXNRggNXyI6DDp904'
+            },
+            {
+                id: 4,
+                name: 'Americano Caramelo Salado',
+                price: 11500,
+                category: 'dulce',
+                badge: 'Edición de Autor',
+                description: 'El contraste perfecto entre el tostado intenso del café americano y un toque aterciopelado de caramelo artesanal a la flor de sal.',
+                image: 'https://lh3.googleusercontent.com/aida/ALJJyrCplGAoP6HcnFepx0nTV0Oqh1u98qt7H-r0CzqaZVPoQ9rVJpfOLgu6AwBHJRbfReN1pLs-NZAKrMXQO6eAy5t-vN7la3BwmPyS8KoKH64P_GmgcCkMdd11HiCoc7--IDa7PDflasZSZceGxomSwzNqmDo5QjlP-fw23KWHQ-2oCKCfYPLftfVu0HNlXSXwzB-A4q7SRkrT4wq16QBnECnKmOw6aykbL-6THQfYnVbJPfhs0hJ4xkA8iFat'
+            },
+            {
+                id: 5,
+                name: 'Americano Miel & Canela de Ceilán',
+                price: 10000,
+                category: 'especiado',
+                badge: 'Reconfortante',
+                description: 'Endulzado sutilmente con miel silvestre de montaña y perfumado con astilla de canela de Ceilán recién infusionada.',
+                image: 'https://lh3.googleusercontent.com/aida/ALJJyrDXqf72Ztu7I0VVSOQ0IAo7g7Qth2REpuotDnS7t-c0UiZ1q-iz0pEyRx2IRooR5u0KAMaIZXSZtN5y1nCk4JgUPWICTFn3mMxnmGf4x2T-8h9Poq6SlEdKmBDlIFtWG4cxS4w7zVZfVXPX3AGm-Dx3m-zspputp0Ku3dgs-XzSL4G83kfDTQUvyoOcS4a9F-FyypFWnfpjcsObZ3n-XA3VtbXDuSOhZrV4rj1Bs8NdozOlQMS3aGJKOQ'
+            },
+            {
+                id: 6,
+                name: 'Americano Naranja & Especias',
+                price: 12000,
+                category: 'especiado',
+                badge: 'Alta Gama',
+                description: 'Una creación cítrica y sofisticada con piel de naranja confitada, clavo y un susurro de cardamomo.',
+                image: 'https://lh3.googleusercontent.com/aida/ALJJyrDRroP8ANicMw999otjh-Isr4tNOwOQdsZUqkcV-4YzhGV35e_pwzhCQ8NLo03uuFjA_RDr5zF4yBuH0qN9oR3rmF4-J9K4_h_aaBDjxvlQRb0QKbDF9ckahxA4wnFAKCaNltkonGV1zxELT_cMoMP4GlX4ifoamc7LYJzvScsZRkMyPZGDJXwv4kgewK5xBgNMgqSfqtNGDFKG85URgDtFKoaAQgxUKQYir2vQDBY7WGwLn4LGLaZLCUgY'
+            },
+            {
+                id: 7,
+                name: 'Americano Doble Espresso Intenso',
+                price: 9500,
+                category: 'clasico',
+                badge: 'Extra Cuerpo',
+                description: 'Doble carga de espresso para los verdaderos amantes del carácter fuerte, con crema dorada y energía pura.',
+                image: 'https://lh3.googleusercontent.com/aida/ALJJyrBgq1paazt4AMdqx9E6hpvnAtX2C9PcDiimiveQLHXomG_N4xGAHe9VDsr6CeZaJDaiC7KRlwnUdG_HSPI4Jv0vun5IE1fs4Ypuqg4lfxZcux8HQ03M8sr5Byxf2snuECII7-wNkEpvEt7WnHPSnQnt7o92tBt-tKBJzpfHJ4kPQgtgcSZkHbYr5jfdRG207GNn91TpfZ33glt1kCTi_ves8uHRqYf4LIuqUMY9_6md8aJD8RGTM3jYyeQ'
+            },
+            {
+                id: 8,
+                name: 'Americano Frío / Iced French Americano',
+                price: 12500,
+                category: 'especiado',
+                badge: 'Refrescante',
+                description: 'Servido sobre hielo cristalino de lenta fusión con un delicado toque de vainilla francesa y cáscara de limón amarillo.',
+                image: 'https://lh3.googleusercontent.com/aida/ALJJyrA_TTccfbLlV9DG9QauRo8jkiOH6ltd-KUCsmGWFSv5fE-HjflBPwD6dwji1c1ytm8MG5ei5ZoTCarQSOB12KB1rGK0DYCqhoGqn_mdvDz55qVyOdnmYtNfQQ0hwlwiClV5CBVewnSvWYO-AVIhIN0uHMrHuVfcBBRUUJwdVZMu7eFVsskZboVu4ablNOB-_sVnQk0qCz8OOc37OPagcG0ufWvxIxJh8VEb18E_2QP8iXSeckC3aBBh'
+            }
+        ];
+
+        const quotes = [
+            {
+                text: '“La vida es demasiado corta para beber un café cualquiera; merece ser saboreada sorbo a sorbo, como una tarde en París.”',
+                author: '— Manifiesto El Sabor de la Vida'
+            },
+            {
+                text: '“Cada mañana trae una nueva historia, y un Café Americano recién servido es la mejor forma de escribir el primer capítulo.”',
+                author: '— Inspiración de la Casa'
+            },
+            {
+                text: '“El verdadero lujo no está en lo que sobra, sino en detener el tiempo para disfrutar un aroma que te llena el alma.”',
+                author: '— Filosofía Parisina'
+            },
+            {
+                text: '“Entre el aroma del café tostado y una buena conversación, florecen los recuerdos más hermosos.”',
+                author: '— JhonEduar, Francisco Javier & Ares'
+            }
+        ];
+
+        let cart = safeGetStorage('esdlv_cart', []);
+        let ordersHistory = safeGetStorage('esdlv_orders', []);
+        let currentFilter = 'todos';
+        let currentQuoteIndex = 0;
+        let selectedCoffee = null;
+        let selectedSize = 'Mediano (12 oz)';
+        let selectedSizeExtra = 2000;
+        let selectedPayment = 'Nequi';
+
+        function formatCOP(value) {
+            return '$' + Number(value).toLocaleString('es-CO') + ' COP';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            initFirebase();
+            renderCoffees();
+            renderQuoteDots();
+            updateCounters();
+            setupNavbarScroll();
+            setInterval(() => changeQuote(1), 7000);
+        });
+
+        function setupNavbarScroll() {
+            const navbar = document.getElementById('navbar');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 40) {
+                    navbar.classList.add('bg-espresso/95', 'shadow-xl');
+                    navbar.classList.remove('bg-espresso/40');
+                } else {
+                    navbar.classList.remove('bg-espresso/95', 'shadow-xl');
+                    navbar.classList.add('bg-espresso/40');
+                }
+            });
+        }
+
+        function renderQuoteDots() {
+            const container = document.getElementById('quoteDots');
+            container.innerHTML = quotes.map((_, idx) => `
+                <button onclick="setQuote(${idx})" aria-label="Ir a frase ${idx + 1}" class="h-2 rounded-full transition-all duration-300 ${idx === currentQuoteIndex ? 'w-7 bg-gold' : 'w-2 bg-gold/30 hover:bg-gold/60'}"></button>
+            `).join('');
+        }
+
+        function setQuote(idx) {
+            const textEl = document.getElementById('quoteText');
+            const authorEl = document.getElementById('quoteAuthor');
+            textEl.style.opacity = '0';
+            authorEl.style.opacity = '0';
+            setTimeout(() => {
+                currentQuoteIndex = idx;
+                textEl.textContent = quotes[idx].text;
+                authorEl.textContent = quotes[idx].author;
+                textEl.style.opacity = '1';
+                authorEl.style.opacity = '1';
+                renderQuoteDots();
+            }, 300);
+        }
+
+        function changeQuote(step) {
+            const next = (currentQuoteIndex + step + quotes.length) % quotes.length;
+            setQuote(next);
+        }
+
+        function filterCoffees(category) {
+            currentFilter = category;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.filter === category) {
+                    btn.className = 'filter-btn px-5 py-2 rounded-full text-xs uppercase tracking-[0.18em] font-semibold transition-all bg-espresso text-gold border border-espresso';
+                } else {
+                    btn.className = 'filter-btn px-5 py-2 rounded-full text-xs uppercase tracking-[0.18em] font-medium transition-all bg-transparent text-mocha border border-warmBorder hover:border-gold';
+                }
+            });
+            renderCoffees();
+        }
+
+        function renderCoffees() {
+            const grid = document.getElementById('coffeeGrid');
+            const list = currentFilter === 'todos' ? coffees : coffees.filter(c => c.category === currentFilter);
+            grid.innerHTML = list.map(coffee => `
+                <article class="coffee-card group bg-white rounded-3xl overflow-hidden border border-warmBorder flex flex-col cursor-pointer" onclick="openCoffeeModal(${coffee.id})">
+                    <div class="relative h-56 overflow-hidden bg-espresso">
+                        <img src="${coffee.image}" 
+                             alt="${coffee.name}" 
+                             class="card-img w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-espresso/60 via-transparent to-transparent"></div>
+                        <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-espresso/80 backdrop-blur-sm text-gold text-[10px] uppercase tracking-[0.18em] border border-gold/30">${coffee.badge}</span>
+                        <span class="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-ivory/95 text-espresso font-bold text-xs shadow-md">${formatCOP(coffee.price)}</span>
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-editorial text-2xl font-semibold text-espresso group-hover:text-goldDark transition-colors leading-tight">${coffee.name}</h3>
+                            <p class="mt-2 text-xs text-mocha/80 leading-relaxed">${coffee.description}</p>
+                        </div>
+                        <div class="mt-5 pt-4 border-t border-warmBorder/70 flex items-center justify-between">
+                            <span class="text-[11px] uppercase tracking-[0.16em] text-goldDark font-semibold">Personalizar</span>
+                            <button type="button" onclick="event.stopPropagation(); quickAdd(${coffee.id})" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-espresso text-gold hover:bg-gold hover:text-espresso text-[11px] font-semibold transition-all">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                <span>Añadir</span>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function openCoffeeModal(id) {
+            selectedCoffee = coffees.find(c => c.id === id);
+            if (!selectedCoffee) return;
+            selectedSize = 'Mediano (12 oz)';
+            selectedSizeExtra = 2000;
+            document.getElementById('modalImg').src = selectedCoffee.image;
+            document.getElementById('modalBadge').textContent = selectedCoffee.badge;
+            document.getElementById('modalTitle').textContent = selectedCoffee.name;
+            document.getElementById('modalPrice').textContent = 'Desde ' + formatCOP(selectedCoffee.price);
+            document.getElementById('modalDesc').textContent = selectedCoffee.description;
+            document.getElementById('modalNotes').value = '';
+            updateSizeButtonsUI();
+            updateModalTotal();
+            const modal = document.getElementById('coffeeModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCoffeeModal() {
+            const modal = document.getElementById('coffeeModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function selectSize(size, extra) {
+            selectedSize = size;
+            selectedSizeExtra = extra;
+            updateSizeButtonsUI();
+            updateModalTotal();
+        }
+
+        function updateSizeButtonsUI() {
+            document.querySelectorAll('.size-btn').forEach(btn => {
+                if (btn.dataset.size === selectedSize) {
+                    btn.className = 'size-btn py-2.5 px-2 rounded-xl border text-xs font-medium transition-all border-espresso bg-espresso text-gold';
+                } else {
+                    btn.className = 'size-btn py-2.5 px-2 rounded-xl border text-xs font-medium transition-all border-warmBorder text-mocha hover:border-gold';
+                }
+            });
+        }
+
+        function updateModalTotal() {
+            if (!selectedCoffee) return;
+            document.getElementById('modalTotalBtn').textContent = formatCOP(selectedCoffee.price + selectedSizeExtra);
+        }
+
+        function addSelectedCoffeeToCart() {
+            if (!selectedCoffee) return;
+            const notes = document.getElementById('modalNotes').value.trim();
+            const unitPrice = selectedCoffee.price + selectedSizeExtra;
+            addToCart({
+                uid: Date.now() + Math.random(),
+                id: selectedCoffee.id,
+                name: selectedCoffee.name,
+                size: selectedSize,
+                notes: notes,
+                unitPrice: unitPrice,
+                qty: 1,
+                image: selectedCoffee.image
+            });
+            closeCoffeeModal();
+        }
+
+        function quickAdd(id) {
+            const coffee = coffees.find(c => c.id === id);
+            if (!coffee) return;
+            addToCart({
+                uid: Date.now() + Math.random(),
+                id: coffee.id,
+                name: coffee.name,
+                size: 'Pequeño (8 oz)',
+                notes: '',
+                unitPrice: coffee.price,
+                qty: 1,
+                image: coffee.image
+            });
+        }
+
+        function addToCart(item) {
+            const existing = cart.find(i => i.id === item.id && i.size === item.size && i.notes === item.notes);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push(item);
+            }
+            saveCart();
+            showToast(`${item.name} añadido a tu pedido`);
+        }
+
+        function changeQty(uid, delta) {
+            const idx = cart.findIndex(i => i.uid === uid);
+            if (idx === -1) return;
+            cart[idx].qty += delta;
+            if (cart[idx].qty <= 0) cart.splice(idx, 1);
+            saveCart();
+            renderCart();
+        }
+
+        function saveCart() {
+            safeSetStorage('esdlv_cart', cart);
+            updateCounters();
+        }
+
+        function updateCounters() {
+            const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
+            document.getElementById('headerCartCount').textContent = totalQty;
+            document.getElementById('drawerCartCount').textContent = totalQty;
+            document.getElementById('fabCartCount').textContent = totalQty;
+            document.getElementById('drawerHistoryCount').textContent = ordersHistory.length;
+        }
+
+        function openOrdersDrawer(tab = 'cart') {
+            const drawer = document.getElementById('ordersDrawer');
+            const backdrop = drawer.querySelector('.drawer-backdrop');
+            const panel = drawer.querySelector('.drawer-panel');
+            drawer.classList.remove('hidden');
+            setTimeout(() => {
+                backdrop.classList.remove('opacity-0');
+                panel.classList.remove('translate-x-full');
+            }, 10);
+            switchDrawerTab(tab);
+        }
+
+        function closeOrdersDrawer() {
+            const drawer = document.getElementById('ordersDrawer');
+            const backdrop = drawer.querySelector('.drawer-backdrop');
+            const panel = drawer.querySelector('.drawer-panel');
+            backdrop.classList.add('opacity-0');
+            panel.classList.add('translate-x-full');
+            setTimeout(() => {
+                drawer.classList.add('hidden');
+            }, 400);
+        }
+
+        function switchDrawerTab(tab) {
+            const tabCart = document.getElementById('tabCart');
+            const tabHistory = document.getElementById('tabHistory');
+            const cartView = document.getElementById('cartView');
+            const historyView = document.getElementById('historyView');
+            if (tab === 'cart') {
+                tabCart.className = 'py-3.5 text-xs uppercase tracking-[0.18em] font-semibold border-b-2 border-gold text-espresso transition-colors';
+                tabHistory.className = 'py-3.5 text-xs uppercase tracking-[0.18em] font-medium border-b-2 border-transparent text-mocha/70 hover:text-espresso transition-colors';
+                cartView.classList.remove('hidden');
+                historyView.classList.add('hidden');
+                renderCart();
+            } else {
+                tabHistory.className = 'py-3.5 text-xs uppercase tracking-[0.18em] font-semibold border-b-2 border-gold text-espresso transition-colors';
+                tabCart.className = 'py-3.5 text-xs uppercase tracking-[0.18em] font-medium border-b-2 border-transparent text-mocha/70 hover:text-espresso transition-colors';
+                historyView.classList.remove('hidden');
+                cartView.classList.add('hidden');
+                renderHistory();
+            }
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cartItemsContainer');
+            const checkoutSection = document.getElementById('checkoutSection');
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-14 px-4">
+                        <div class="w-16 h-16 rounded-full bg-cream border border-warmBorder flex items-center justify-center mx-auto mb-4 text-goldDark">
+                            <i data-lucide="coffee" class="w-7 h-7"></i>
+                        </div>
+                        <p class="font-editorial text-2xl text-espresso">Tu pedido está vacío</p>
+                        <p class="mt-2 text-xs text-mocha/75">Explora nuestra carta y déjate seducir por nuestros cafés americanos de autor.</p>
+                        <button onclick="closeOrdersDrawer(); document.getElementById('carta').scrollIntoView({behavior:'smooth'});" class="mt-6 px-6 py-2.5 rounded-full bg-espresso text-gold text-xs uppercase tracking-widest font-semibold hover:bg-mocha transition-colors">
+                            Ir a la Carta
+                        </button>
+                    </div>
+                `;
+                checkoutSection.classList.add('hidden');
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+                return;
+            }
+            let total = 0;
+            container.innerHTML = cart.map(item => {
+                total += item.unitPrice * item.qty;
+                return `
+                    <div class="flex gap-3 p-3 rounded-2xl bg-white border border-warmBorder">
+                        <img src="${item.image}" alt="${item.name}" class="w-16 h-16 rounded-xl object-cover shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <h5 class="font-editorial text-lg font-semibold text-espresso truncate">${item.name}</h5>
+                            <p class="text-[11px] text-mocha/75">${item.size}</p>
+                            ${item.notes ? `<p class="text-[10px] italic text-goldDark truncate">“${item.notes}”</p>` : ''}
+                            <div class="mt-2 flex items-center justify-between">
+                                <span class="text-xs font-bold text-espresso">${formatCOP(item.unitPrice * item.qty)}</span>
+                                <div class="flex items-center gap-2 bg-cream rounded-full px-2 py-0.5 border border-warmBorder">
+                                    <button onclick="changeQty(${item.uid}, -1)" class="text-espresso hover:text-goldDark font-bold text-sm px-1">−</button>
+                                    <span class="text-xs font-semibold min-w-[14px] text-center">${item.qty}</span>
+                                    <button onclick="changeQty(${item.uid}, 1)" class="text-espresso hover:text-goldDark font-bold text-sm px-1">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('cartTotalDisplay').textContent = formatCOP(total);
+            checkoutSection.classList.remove('hidden');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function selectPayment(method) {
+            selectedPayment = method;
+            document.querySelectorAll('.pay-btn').forEach(btn => {
+                if (btn.dataset.pay === method) {
+                    btn.className = 'pay-btn py-2.5 px-3 rounded-xl border text-xs font-semibold transition-all border-espresso bg-espresso text-gold';
+                } else {
+                    btn.className = 'pay-btn py-2.5 px-3 rounded-xl border text-xs font-medium transition-all border-warmBorder bg-white text-mocha hover:border-gold';
+                }
+            });
+        }
+
+        async function confirmOrder() {
+            const name = document.getElementById('custName').value.trim();
+            const address = document.getElementById('custAddress').value.trim();
+            const phone = document.getElementById('custPhone').value.trim();
+            const errEl = document.getElementById('checkoutError');
+            if (!name || !address || !phone) {
+                errEl.textContent = 'Por favor completa tu nombre, dirección y teléfono para continuar.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            errEl.classList.add('hidden');
+
+            const btn = document.getElementById('confirmOrderBtn');
+            btn.disabled = true;
+
+            const total = cart.reduce((sum, i) => sum + i.unitPrice * i.qty, 0);
+            const orderId = 'ESLV-' + Math.floor(100000 + Math.random() * 900000);
+            const now = new Date().toLocaleString('es-CO', {
+                day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+            });
+            const newOrder = {
+                orderId,
+                date: now,
+                createdAt: Date.now(),
+                customer: { name, address, phone },
+                paymentMethod: selectedPayment,
+                items: [...cart],
+                total,
+                status: 'En preparación'
+            };
+
+            if (firebaseEnabled && db) {
+                try {
+                    await db.collection('pedidos').add(newOrder);
+                } catch (e) {
+                    ordersHistory.unshift(newOrder);
+                    safeSetStorage('esdlv_orders', ordersHistory);
+                }
+            } else {
+                ordersHistory.unshift(newOrder);
+                safeSetStorage('esdlv_orders', ordersHistory);
+            }
+
+            cart = [];
+            saveCart();
+            document.getElementById('custName').value = '';
+            document.getElementById('custAddress').value = '';
+            document.getElementById('custPhone').value = '';
+            btn.disabled = false;
+
+            document.getElementById('successOrderSummary').innerHTML = `
+                <p><strong>Orden:</strong> ${newOrder.orderId}</p>
+                <p><strong>Cliente:</strong> ${newOrder.customer.name}</p>
+                <p><strong>Entrega:</strong> ${newOrder.customer.address}</p>
+                <p><strong>Método de pago:</strong> ${newOrder.paymentMethod}</p>
+                <p class="pt-1 border-t border-warmBorder text-sm font-bold text-espresso">Total: ${formatCOP(newOrder.total)}</p>
+            `;
+            closeOrdersDrawer();
+            const successModal = document.getElementById('successModal');
+            successModal.classList.remove('hidden');
+            successModal.classList.add('flex');
+        }
+
+        function closeSuccessModal() {
+            const successModal = document.getElementById('successModal');
+            successModal.classList.add('hidden');
+            successModal.classList.remove('flex');
+            openOrdersDrawer('history');
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('historyItemsContainer');
+            if (ordersHistory.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-14 px-4">
+                        <div class="w-16 h-16 rounded-full bg-cream border border-warmBorder flex items-center justify-center mx-auto mb-4 text-goldDark">
+                            <i data-lucide="receipt" class="w-7 h-7"></i>
+                        </div>
+                        <p class="font-editorial text-2xl text-espresso">Aún no tienes pedidos</p>
+                        <p class="mt-2 text-xs text-mocha/75">Todos los pedidos que realices aparecerán aquí automáticamente sin necesidad de iniciar sesión.</p>
+                    </div>
+                `;
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+                return;
+            }
+            container.innerHTML = ordersHistory.map(order => `
+                <div class="p-4 rounded-2xl bg-white border border-warmBorder space-y-3 shadow-sm">
+                    <div class="flex items-start justify-between border-b border-warmBorder/70 pb-2.5">
+                        <div>
+                            <p class="text-xs font-bold text-espresso">${order.orderId}</p>
+                            <p class="text-[10px] text-mocha/70">${order.date}</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full bg-gold/20 text-goldDark text-[10px] font-semibold uppercase tracking-wider">${order.status}</span>
+                    </div>
+                    <ul class="space-y-1 text-xs text-mocha">
+                        ${order.items.map(i => `<li class="flex justify-between"><span>${i.qty}× ${i.name} (${i.size})</span><span class="font-medium">${formatCOP(i.unitPrice * i.qty)}</span></li>`).join('')}
+                    </ul>
+                    <div class="pt-2.5 border-t border-warmBorder/70 flex items-center justify-between text-xs">
+                        <span class="text-mocha/75">Pago: <strong class="text-espresso">${order.paymentMethod}</strong></span>
+                        <span class="text-sm font-bold text-goldDark">${formatCOP(order.total)}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('toast-enter');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('toast-enter');
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2600);
+        }
+    </script>
+
+
+</body></html>

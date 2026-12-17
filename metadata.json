@@ -1,0 +1,6 @@
+{
+  "name": "El Sabor de la Vida",
+  "description": "Café Americano de Autor en Medellín — Carta parisina, pedidos en línea sin registro, seguimiento en vivo y panel de administración en tiempo real con Firebase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

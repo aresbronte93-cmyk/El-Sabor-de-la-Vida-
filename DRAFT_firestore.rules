@@ -1,0 +1,225 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ==================== GLOBAL HELPERS ====================
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'aresbronte93@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // ==================== VALIDATION BLUEPRINTS ====================
+    function isValidCoffeeProduct(data) {
+      return data.keys().hasAll([
+          'id', 'name', 'category', 'badge', 'description',
+          'price', 'stock', 'available', 'image', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'name', 'category', 'badge', 'description',
+          'price', 'stock', 'available', 'image', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.category is string && data.category in ['clasico', 'dulce', 'especiado']
+        && data.badge is string && data.badge.size() >= 1 && data.badge.size() <= 60
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 500
+        && data.price is number && data.price >= 1000 && data.price <= 500000
+        && data.stock is int && data.stock >= 0 && data.stock <= 10000
+        && data.available is bool
+        && data.image is string && data.image.size() <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCustomer(customer) {
+      return customer is map
+        && customer.keys().hasAll(['name', 'address', 'phone'])
+        && customer.keys().hasOnly(['name', 'address', 'phone'])
+        && customer.name is string && customer.name.size() >= 2 && customer.name.size() <= 100
+        && customer.address is string && customer.address.size() >= 4 && customer.address.size() <= 200
+        && customer.phone is string && customer.phone.size() >= 6 && customer.phone.size() <= 30;
+    }
+
+    function isValidOrderItems(items) {
+      return items is list
+        && items.size() >= 1
+        && items.size() <= 20
+        && items[0] is map
+        && items[0].keys().hasAll(['id', 'name', 'size', 'notes', 'unitPrice', 'qty', 'image'])
+        && items[0].keys().hasOnly(['id', 'name', 'size', 'notes', 'unitPrice', 'qty', 'image'])
+        && items[0].id is string && items[0].id.size() >= 1 && items[0].id.size() <= 64
+        && items[0].name is string && items[0].name.size() >= 1 && items[0].name.size() <= 120
+        && items[0].size is string && items[0].size.size() >= 1 && items[0].size.size() <= 40
+        && items[0].notes is string && items[0].notes.size() <= 200
+        && items[0].unitPrice is number && items[0].unitPrice >= 1000 && items[0].unitPrice <= 500000
+        && items[0].qty is int && items[0].qty >= 1 && items[0].qty <= 50
+        && items[0].image is string && items[0].image.size() <= 1000;
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+          'orderId', 'date', 'createdAt', 'updatedAt',
+          'customer', 'paymentMethod', 'items', 'total', 'status'
+        ])
+        && data.keys().hasOnly([
+          'orderId', 'date', 'createdAt', 'updatedAt',
+          'customer', 'paymentMethod', 'items', 'total', 'status'
+        ])
+        && data.orderId is string && data.orderId.size() >= 4 && data.orderId.size() <= 32
+        && data.orderId.matches('^ESLV-[0-9]{4,10}$')
+        && data.date is string && data.date.size() >= 3 && data.date.size() <= 64
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && isValidCustomer(data.customer)
+        && data.paymentMethod is string
+        && data.paymentMethod in ['Nequi', 'Daviplata', 'Tarjeta Crédito/Débito', 'Efectivo']
+        && isValidOrderItems(data.items)
+        && data.total is number && data.total >= 1000 && data.total <= 50000000
+        && data.status is string
+        && data.status in ['Recibido', 'En preparación', 'Listo para entrega', 'Entregado'];
+    }
+
+    function isValidOrderTracking(data) {
+      return data.keys().hasAll([
+          'orderId', 'date', 'createdAt', 'updatedAt',
+          'customerDisplay', 'deliveryZone', 'paymentMethod',
+          'items', 'total', 'status', 'eta'
+        ])
+        && data.keys().hasOnly([
+          'orderId', 'date', 'createdAt', 'updatedAt',
+          'customerDisplay', 'deliveryZone', 'paymentMethod',
+          'items', 'total', 'status', 'eta'
+        ])
+        && data.orderId is string && data.orderId.size() >= 4 && data.orderId.size() <= 32
+        && data.orderId.matches('^ESLV-[0-9]{4,10}$')
+        && data.date is string && data.date.size() >= 3 && data.date.size() <= 64
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.customerDisplay is string && data.customerDisplay.size() >= 1 && data.customerDisplay.size() <= 60
+        && data.deliveryZone is string && data.deliveryZone.size() >= 1 && data.deliveryZone.size() <= 80
+        && data.paymentMethod is string
+        && data.paymentMethod in ['Nequi', 'Daviplata', 'Tarjeta Crédito/Débito', 'Efectivo']
+        && isValidOrderItems(data.items)
+        && data.total is number && data.total >= 1000 && data.total <= 50000000
+        && data.status is string
+        && data.status in ['Recibido', 'En preparación', 'Listo para entrega', 'Entregado']
+        && data.eta is string && data.eta.size() >= 1 && data.eta.size() <= 240;
+    }
+
+    // ==================== COLLECTION RULES ====================
+
+    // Connection test document
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Public coffee catalog & admin-managed inventory (no PII)
+    match /inventario_cafes/{coffeeId} {
+      allow get: if isValidId(coffeeId);
+      allow list: if true;
+
+      allow create: if isAdmin()
+        && isValidId(coffeeId)
+        && isValidCoffeeProduct(incoming())
+        && incoming().id == coffeeId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(coffeeId)
+        && isValidCoffeeProduct(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['stock', 'available', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['available', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['price', 'stock', 'available', 'name', 'category', 'badge', 'description', 'image', 'updatedAt'])
+        );
+
+      allow delete: if isAdmin() && isValidId(coffeeId);
+    }
+
+    // Full orders with customer PII (strictly isolated to Admin reads; atomic batch write with order_tracking)
+    match /pedidos/{orderId} {
+      allow get: if isAdmin() && isValidId(orderId);
+      allow list: if isAdmin();
+
+      allow create: if isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().orderId == orderId
+        && incoming().status == 'En preparación'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/order_tracking/$(orderId));
+
+      allow update: if isAdmin()
+        && isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().orderId == existing().orderId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+
+    // Non-PII order tracking mirror (single-doc get by orderId; list restricted to Admin)
+    match /order_tracking/{orderId} {
+      allow get: if isValidId(orderId);
+      allow list: if isAdmin();
+
+      allow create: if isValidId(orderId)
+        && isValidOrderTracking(incoming())
+        && incoming().orderId == orderId
+        && incoming().status == 'En preparación'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/pedidos/$(orderId));
+
+      allow update: if isAdmin()
+        && isValidId(orderId)
+        && isValidOrderTracking(incoming())
+        && incoming().orderId == existing().orderId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'eta', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+
+    // Admin registry (read self only; no client privilege escalation)
+    match /admins/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && request.auth.uid == userId;
+      allow list, create, update, delete: if false;
+    }
+  }
+}
